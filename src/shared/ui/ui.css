@@ -380,3 +380,305 @@
   outline-color: var(--c-bg);
   outline-offset: -3px;
 }
+
+/* ---------- AppBar ---------- */
+.ui-appbar {
+  display: grid;
+  grid-template-columns: var(--touch-min) minmax(0, 1fr) var(--touch-min);
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s2);
+  color: var(--c-text);
+}
+.ui-appbar--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--c-bg);
+}
+.ui-appbar__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-appbar__back,
+.ui-appbar__slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+}
+.ui-appbar__slot--end {
+  justify-self: end;
+}
+.ui-appbar__back {
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-appbar__back:active {
+  background: var(--c-track);
+}
+.ui-appbar__back svg {
+  width: var(--s6);
+  height: var(--s6);
+}
+
+/* ---------- BottomNav ---------- */
+.ui-bottomnav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-top: 1px solid var(--c-divider);
+  background: var(--c-surface);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.ui-bottomnav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: var(--touch-min);
+  padding: var(--s1) var(--s1) var(--s2);
+  color: var(--c-text-2);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-bottomnav__item:active {
+  background: var(--c-track);
+}
+.ui-bottomnav__item--active {
+  color: var(--c-primary);
+}
+.ui-bottomnav__icon {
+  display: inline-flex;
+}
+.ui-bottomnav__icon svg {
+  width: var(--s6);
+  height: var(--s6);
+}
+.ui-bottomnav__label {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-medium);
+}
+.ui-bottomnav__item--active .ui-bottomnav__label {
+  font-weight: var(--fw-semibold);
+}
+
+/* ---------- EmptyState ---------- */
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s8) var(--s4);
+  text-align: center;
+}
+.ui-empty__icon {
+  font-size: var(--s8);
+  line-height: 1;
+}
+.ui-empty__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+.ui-empty__text {
+  max-width: 320px;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.ui-empty__action {
+  margin-top: var(--s2);
+}
+
+/* ---------- BottomSheet & ConfirmDialog ---------- */
+.ui-sheet,
+.ui-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+}
+.ui-sheet {
+  align-items: flex-end;
+  justify-content: center;
+}
+.ui-dialog {
+  align-items: center;
+  justify-content: center;
+  padding: var(--s4);
+}
+.ui-sheet__backdrop,
+.ui-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: var(--c-text);
+  opacity: 0.45;
+  cursor: pointer;
+}
+.ui-sheet__panel,
+.ui-dialog__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.ui-sheet__panel {
+  width: 100%;
+  max-height: calc(100% - var(--s12));
+  padding: var(--s2) var(--s4)
+    calc(var(--s6) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--c-divider);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  transition: transform 150ms ease-out;
+}
+.ui-sheet__handle {
+  width: var(--s8);
+  height: var(--s1);
+  margin: 0 auto var(--s2);
+  border-radius: var(--r-full);
+  background: var(--c-track);
+}
+.ui-sheet__title {
+  margin: 0 0 var(--s2);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+.ui-sheet__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ui-dialog__panel {
+  gap: var(--s2);
+  width: 100%;
+  max-width: 400px;
+  padding: var(--s5);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-lg);
+}
+.ui-dialog__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+.ui-dialog__text {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+}
+.ui-dialog__actions {
+  display: flex;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.ui-dialog__actions > * {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-sheet__panel {
+    animation: ui-sheet-in 180ms ease-out;
+  }
+  .ui-dialog__panel {
+    animation: ui-dialog-in 140ms ease-out;
+  }
+  .ui-sheet__backdrop,
+  .ui-dialog__backdrop {
+    animation: ui-fade-in 140ms ease-out;
+  }
+}
+@keyframes ui-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- MonthPicker ---------- */
+.ui-month {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.ui-month__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-month__arrow:active:not(:disabled) {
+  background: var(--c-track);
+}
+.ui-month__arrow:disabled {
+  color: var(--c-text-2);
+  cursor: not-allowed;
+}
+.ui-month__arrow svg {
+  width: var(--s6);
+  height: var(--s6);
+}
+.ui-month__label {
+  flex: 1;
+  text-align: center;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+
+/* ---------- DatePicker ---------- */
+.ui-field--date .ui-field__input {
+  font-variant-numeric: tabular-nums;
+}
+.ui-field--date .ui-field__input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+/* ---------- DateGroupHeader ---------- */
+.ui-date-group {
+  margin: var(--s4) 0 var(--s2);
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}

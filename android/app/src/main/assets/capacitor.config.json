@@ -1,0 +1,5 @@
+{
+	"appId": "com.cashtracker.app",
+	"appName": "Cash Tracker",
+	"webDir": "dist"
+}

@@ -1,0 +1,136 @@
+/* Bar chart horizontal (CMP-10). Hanya token semantik, tanpa warna mentah. */
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: 0;
+}
+
+.bar-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.bar-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.bar-chart__swatch {
+  width: var(--s3);
+  height: var(--s2);
+  border-radius: var(--r-sm);
+  background: currentColor;
+}
+
+.bar-chart__swatch--pattern {
+  background: repeating-linear-gradient(
+    135deg,
+    currentColor 0 3px,
+    transparent 3px 6px
+  );
+}
+
+.bar-chart__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-chart__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.bar-chart__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.bar-chart__label {
+  min-width: 0;
+  color: var(--c-text);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+.bar-chart__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+}
+
+.bar-chart__value {
+  display: inline-flex;
+  gap: var(--s1);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar-chart__value--teal {
+  color: var(--c-income);
+}
+.bar-chart__value--rose {
+  color: var(--c-expense);
+}
+.bar-chart__value--grey {
+  color: var(--c-text-2);
+}
+
+.bar-chart__track {
+  height: var(--s3);
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--c-track);
+}
+
+.bar-chart__bar {
+  height: 100%;
+  border-radius: var(--r-full);
+  background: currentColor;
+}
+
+.bar-chart__bar--teal {
+  color: var(--c-income);
+}
+.bar-chart__bar--rose {
+  color: var(--c-expense);
+}
+/* Abu = n-500 (--c-border-ui), sesuai DS bagian 6 untuk seri bulan lalu. */
+.bar-chart__bar--grey {
+  color: var(--c-border-ui);
+}
+
+/* Seri pembanding: versi garis/pola dari warna yang sama (DS bagian 6). */
+.bar-chart__bar--pattern {
+  background: repeating-linear-gradient(
+    135deg,
+    currentColor 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.bar-chart__empty {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}

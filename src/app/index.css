@@ -9,6 +9,97 @@ body,
   margin: 0;
 }
 
-.app {
-  padding: env(safe-area-inset-top, 0) var(--s4) env(safe-area-inset-bottom, 0);
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+/* ---------- Kerangka layar ---------- */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+.app-shell__content {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--s4);
+}
+
+.app-shell__nav {
+  position: sticky;
+  bottom: 0;
+  /* --toast-offset: toast naik di atas nav bawah (lihat ui.css). */
+  --toast-offset: calc(var(--touch-min) + var(--s5));
+}
+
+/* ---------- Onboarding ---------- */
+.app-onboarding__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding-top: var(--s8);
+}
+
+.app-onboarding__title {
+  margin: 0;
+  font-size: var(--fs-title-lg);
+  line-height: var(--lh-title-lg);
+  font-weight: var(--fw-title-lg);
+}
+
+.app-onboarding__text {
+  margin: 0;
+  color: var(--c-text-2);
+}
+
+.app-onboarding__action {
+  padding: 0 var(--s4) calc(var(--s4) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Pengaturan ---------- */
+.app-settings__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: var(--s4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s4);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-settings__row:active {
+  background: var(--c-track);
+}
+
+.app-settings__row svg {
+  flex: none;
+  width: var(--s5);
+  height: var(--s5);
+  color: var(--c-text-2);
 }

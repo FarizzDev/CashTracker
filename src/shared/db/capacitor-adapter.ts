@@ -1,0 +1,62 @@
+import type { SQLiteDBConnection } from '@capacitor-community/sqlite'
+import type { DbAdapter, DbParams, DbValue } from './adapter'
+
+/**
+ * Muat plugin + pembungkus koneksinya secara dinamis supaya modul ini tidak
+ * menyentuh plugin native saat dijalankan di lingkungan non-Capacitor.
+ */
+async function loadSqliteConnection() {
+  const mod = await import('@capacitor-community/sqlite')
+  return new mod.SQLiteConnection(mod.CapacitorSQLite)
+}
+
+/** Buat & buka koneksi database bernama di penyimpanan perangkat. */
+export async function openCapacitorConnection(
+  database: string,
+): Promise<SQLiteDBConnection> {
+  const sqlite = await loadSqliteConnection()
+  const conn = await sqlite.createConnection(database, false, 'no-encryption', 1, false)
+  await conn.open()
+  await conn.execute('PRAGMA foreign_keys = ON')
+  return conn
+}
+
+function toValues(params?: DbParams): DbValue[] {
+  if (params == null) return []
+  if (!Array.isArray(params)) {
+    throw new Error('Adapter Capacitor hanya mendukung parameter posisional (array)')
+  }
+  return [...params]
+}
+
+/** Adapter DbAdapter di atas koneksi @capacitor-community/sqlite (perangkat). */
+export function createCapacitorAdapter(conn: SQLiteDBConnection): DbAdapter {
+  const adapter: DbAdapter = {
+    async execute(sql) {
+      await conn.execute(sql)
+    },
+    async run(sql, params) {
+      const res = await conn.run(sql, toValues(params))
+      return res.changes?.changes ?? 0
+    },
+    async query<T = Record<string, DbValue>>(sql, params) {
+      const res = await conn.query(sql, toValues(params))
+      return (res.values ?? []) as T[]
+    },
+    async transaction(work) {
+      await conn.beginTransaction()
+      try {
+        const out = await work(adapter)
+        await conn.commitTransaction()
+        return out
+      } catch (err) {
+        await conn.rollbackTransaction()
+        throw err
+      }
+    },
+    async close() {
+      await conn.close()
+    },
+  }
+  return adapter
+}

@@ -1,14 +1,22 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Alert } from './Alert'
 import { AmountField } from './AmountField'
+import { AppBar } from './AppBar'
 import { Badge } from './Badge'
+import { BottomSheet } from './BottomSheet'
 import { Button } from './Button'
 import { Card } from './Card'
 import { Chip } from './Chip'
+import { ConfirmDialog } from './ConfirmDialog'
+import { DateGroupHeader } from './DateGroupHeader'
+import { DatePicker } from './DatePicker'
 import { DevNav } from './DevNav'
+import { EmptyState } from './EmptyState'
 import { Fab } from './Fab'
 import { Field } from './Field'
+import { MonthPicker } from './MonthPicker'
 import { Segmented } from './Segmented'
+import { toISODate, toYearMonth } from './date'
 import { ToastProvider } from './ToastProvider'
 import { useToast } from './toast-context'
 
@@ -69,6 +77,11 @@ function ComponentsDemo() {
   const [filter, setFilter] = useState<'all' | 'in' | 'out'>('all')
   const [reminder, setReminder] = useState(false)
   const [deleted, setDeleted] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [dangerOpen, setDangerOpen] = useState(false)
+  const [month, setMonth] = useState(() => toYearMonth(new Date()))
+  const [date, setDate] = useState(() => toISODate(new Date()))
   const { showToast } = useToast()
 
   return (
@@ -267,6 +280,138 @@ function ComponentsDemo() {
           Data hanya tersimpan di HP ini. Cadangkan sebelum ganti perangkat.
         </Alert>
         <Alert variant="bad">Anggaran Hiburan sudah terlewati.</Alert>
+      </Section>
+
+      <Section title="AppBar">
+        <AppBar title="Beranda" />
+        <AppBar
+          title="Detail transaksi"
+          onBack={() => showToast({ message: 'Kembali ditekan' })}
+          action={<Chip>Filter</Chip>}
+        />
+        <AppBar
+          title="Pengaturan"
+          action={
+            <Button variant="text" onClick={() => showToast({ message: 'Disimpan' })}>
+              Simpan
+            </Button>
+          }
+        />
+        <p style={caption}>
+          Judul di tengah, tombol kembali dan aksi 48 × 48 dp.
+        </p>
+      </Section>
+
+      <Section title="EmptyState">
+        <EmptyState
+          icon="📭"
+          title="Belum ada transaksi"
+          action={<Button>+ Tambah transaksi</Button>}
+        >
+          Transaksi yang kamu catat akan muncul di sini.
+        </EmptyState>
+        <EmptyState
+          title="Tidak ada hasil"
+          action={<Button variant="secondary">Reset filter</Button>}
+        >
+          Coba kata kunci lain atau hapus filter.
+        </EmptyState>
+      </Section>
+
+      <Section title="BottomSheet">
+        <Button variant="secondary" onClick={() => setSheetOpen(true)}>
+          Buka sheet
+        </Button>
+        <p style={caption}>
+          Tutup lewat tap latar, geser ke bawah, atau tombol back Android.
+        </p>
+        <BottomSheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title="Filter transaksi"
+        >
+          <div
+            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s3)' }}
+          >
+            <Field label="Kata kunci" placeholder="Mis. makan" />
+            <Button block onClick={() => setSheetOpen(false)}>
+              Terapkan
+            </Button>
+            <Button
+              variant="secondary"
+              block
+              onClick={() => setSheetOpen(false)}
+            >
+              Reset
+            </Button>
+          </div>
+        </BottomSheet>
+      </Section>
+
+      <Section title="ConfirmDialog">
+        <div style={row}>
+          <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+            Buka dialog
+          </Button>
+          <Button variant="danger" onClick={() => setDangerOpen(true)}>
+            Hapus transaksi
+          </Button>
+        </div>
+        <ConfirmDialog
+          open={confirmOpen}
+          title="Simpan perubahan?"
+          confirmLabel="Terapkan"
+          onConfirm={() => {
+            setConfirmOpen(false)
+            showToast({ message: 'Perubahan disimpan' })
+          }}
+          onCancel={() => setConfirmOpen(false)}
+        >
+          Perubahan diterapkan ke semua perangkat yang tersinkron.
+        </ConfirmDialog>
+        <ConfirmDialog
+          open={dangerOpen}
+          danger
+          title="Hapus transaksi?"
+          confirmLabel="Ya, hapus"
+          onConfirm={() => {
+            setDangerOpen(false)
+            showToast({ message: 'Transaksi dihapus' })
+          }}
+          onCancel={() => setDangerOpen(false)}
+        >
+          Tindakan ini tidak bisa dibatalkan.
+        </ConfirmDialog>
+      </Section>
+
+      <Section title="MonthPicker">
+        <MonthPicker value={month} onChange={setMonth} />
+        <p style={caption}>
+          Bulan terpilih: <strong data-testid="month-value">{month}</strong>.
+          Panah berikutnya berhenti di bulan berjalan.
+        </p>
+      </Section>
+
+      <Section title="DatePicker">
+        <DatePicker
+          label="Tanggal transaksi"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+        <p style={caption}>
+          Nilai: <strong data-testid="date-value">{date}</strong> (YYYY-MM-DD).
+        </p>
+        <DatePicker
+          label="Tanggal (error)"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          error="Tanggal tidak boleh di masa depan."
+        />
+      </Section>
+
+      <Section title="DateGroupHeader">
+        <DateGroupHeader>Hari ini · 13 Desember 2026</DateGroupHeader>
+        <DateGroupHeader>12 Desember 2026</DateGroupHeader>
       </Section>
 
       <Section title="Toast">

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Design-system teal-700 (src/shared/ui/theme.css) -->
-    <color name="ic_launcher_background">#0F766E</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>
