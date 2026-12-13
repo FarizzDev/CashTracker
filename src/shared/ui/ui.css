@@ -1,0 +1,382 @@
+/* Komponen dasar – Design System v1. Hanya token, tanpa warna mentah. */
+
+/* ---------- Button ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: var(--s3) var(--s5);
+  border: 2px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ui-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.ui-btn--primary {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+.ui-btn--primary:not(:disabled):active {
+  background: var(--c-primary-press);
+}
+
+.ui-btn--danger {
+  background: var(--c-expense);
+  color: var(--c-on-expense);
+}
+.ui-btn--danger:not(:disabled):active {
+  background: var(--c-expense-press);
+}
+
+.ui-btn--secondary {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+.ui-btn--secondary:not(:disabled):active {
+  background: var(--c-primary-tint);
+  border-color: var(--c-primary-press);
+  color: var(--c-on-ptint);
+}
+
+.ui-btn--text {
+  padding-inline: var(--s4);
+  color: var(--c-primary);
+}
+.ui-btn--text:not(:disabled):active {
+  background: var(--c-primary-tint);
+  color: var(--c-on-ptint);
+}
+
+.ui-btn:disabled {
+  background: var(--c-track);
+  border-color: transparent;
+  color: var(--c-text-2);
+  cursor: not-allowed;
+}
+.ui-btn--text:disabled {
+  background: transparent;
+}
+
+/* ---------- Fab ---------- */
+.ui-fab {
+  display: inline-grid;
+  place-items: center;
+  width: var(--fab-size);
+  height: var(--fab-size);
+  padding: 0;
+  border: 2px solid var(--c-bg);
+  border-radius: var(--r-lg);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-fab:active {
+  background: var(--c-primary-press);
+}
+.ui-fab--fixed {
+  position: fixed;
+  right: var(--s4);
+  bottom: calc(var(--s4) + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+}
+.ui-fab svg {
+  width: var(--s6);
+  height: var(--s6);
+  display: block;
+}
+
+/* ---------- Field ---------- */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.ui-field__label {
+  color: var(--c-text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-medium);
+}
+
+.ui-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s3);
+  border: 1px solid var(--c-border-ui);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.ui-field__control:focus-within {
+  outline: var(--focus-width) solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.ui-field__input {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--touch-min) - var(--s1) / 2);
+  padding: var(--s2) 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+}
+.ui-field__input::placeholder {
+  color: var(--c-text-2);
+  opacity: 1;
+}
+
+.ui-field__prefix {
+  color: var(--c-text-2);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  font-weight: var(--fw-medium);
+}
+
+.ui-field__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.ui-field--error .ui-field__control {
+  border-color: var(--c-expense);
+  box-shadow: inset 0 0 0 1px var(--c-expense);
+}
+.ui-field--error .ui-field__message {
+  color: var(--c-expense);
+  font-weight: var(--fw-medium);
+}
+
+.ui-field--disabled .ui-field__control {
+  background: var(--c-track);
+  border-color: var(--c-divider);
+}
+.ui-field--disabled .ui-field__input {
+  color: var(--c-text-2);
+  cursor: not-allowed;
+}
+
+/* Nominal: angka besar, tabular */
+.ui-field--amount .ui-field__control {
+  min-height: calc(var(--touch-min) + var(--s4));
+}
+.ui-field--amount .ui-field__input {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--fw-display);
+  font-variant-numeric: tabular-nums;
+}
+.ui-field--amount .ui-field__prefix {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+}
+
+/* ---------- Segmented (2 opsi) ---------- */
+.ui-seg {
+  display: flex;
+  gap: var(--s1);
+  padding: var(--s1);
+  border: 1px solid var(--c-border-ui);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+}
+.ui-seg__opt {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: var(--touch-min);
+  padding: var(--s2) var(--s3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-seg__opt[aria-checked='true'] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: var(--fw-semibold);
+}
+
+/* ---------- Chip ---------- */
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s4);
+  border: 1px solid var(--c-border-ui);
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-chip:active {
+  background: var(--c-track);
+}
+.ui-chip[aria-pressed='true'] {
+  border-color: var(--c-primary);
+  box-shadow: inset 0 0 0 1px var(--c-primary);
+  background: var(--c-primary-tint);
+  color: var(--c-on-ptint);
+  font-weight: var(--fw-semibold);
+}
+
+/* ---------- Card ---------- */
+.ui-card {
+  padding: var(--s4);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+
+/* ---------- Badge ---------- */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s1) var(--s2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.ui-badge--ok {
+  background: var(--c-primary-tint);
+  color: var(--c-on-ptint);
+}
+.ui-badge--warn {
+  border-color: var(--c-expense);
+  background: var(--c-expense-tint);
+  color: var(--c-on-etint);
+}
+.ui-badge--over {
+  background: var(--c-expense);
+  color: var(--c-on-expense);
+}
+
+/* ---------- Alert ---------- */
+.ui-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.ui-alert__body {
+  flex: 1;
+  min-width: 0;
+}
+.ui-alert--info {
+  border-color: var(--c-primary);
+  background: var(--c-primary-tint);
+  color: var(--c-on-ptint);
+}
+.ui-alert--bad {
+  border-color: var(--c-expense);
+  background: var(--c-expense-tint);
+  color: var(--c-on-etint);
+}
+
+/* ---------- Toast ---------- */
+/* Atur --toast-offset dari layout (mis. tinggi nav bawah) agar toast
+   tidak menutupi nav. */
+.ui-toast-region {
+  position: fixed;
+  right: var(--s4);
+  bottom: calc(
+    var(--s4) + var(--toast-offset, 0px) + env(safe-area-inset-bottom, 0px)
+  );
+  left: var(--s4);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.ui-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  max-width: 480px;
+  min-height: var(--touch-min);
+  padding: var(--s2) var(--s2) var(--s2) var(--s4);
+  border-radius: var(--r-md);
+  background: var(--c-text);
+  color: var(--c-bg);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  pointer-events: auto;
+}
+.ui-toast__message {
+  flex: 1;
+  min-width: 0;
+}
+.ui-toast__action {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Latar toast = warna fokus global, jadi cincin fokus dibalik. */
+.ui-toast__action:focus-visible {
+  outline-color: var(--c-bg);
+  outline-offset: -3px;
+}

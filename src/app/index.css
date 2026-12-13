@@ -1,0 +1,14 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+.app {
+  padding: env(safe-area-inset-top, 0) var(--s4) env(safe-area-inset-bottom, 0);
+}
