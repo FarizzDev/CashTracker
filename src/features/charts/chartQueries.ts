@@ -26,6 +26,19 @@ export function delta(current: number, previous: number): number | null {
   return Math.round(((current - previous) * 100) / previous)
 }
 
+/**
+ * Teks delta bahasa Indonesia dari bulan sebelumnya, mis.
+ * 'naik 12% dari bulan lalu'. null bila pembanding kosong.
+ */
+export function deltaText(current: number, previous: number): string | null {
+  const change = delta(current, previous)
+  if (change === null) return null
+  if (change === 0) return 'sama dengan bulan lalu'
+  return change > 0
+    ? `naik ${change}% dari bulan lalu`
+    : `turun ${Math.abs(change)}% dari bulan lalu`
+}
+
 // ---------- Tipe hasil query ----------
 
 export interface TotalByType {

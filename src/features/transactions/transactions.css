@@ -126,3 +126,71 @@ button.tx-item:active {
   align-items: flex-start;
   gap: var(--s2);
 }
+
+/* ---------- Form Transaksi (FEAT-01.3) ---------- */
+.tx-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  /* Sisakan ruang agar konten terakhir tidak tertutup tombol sticky. */
+  padding-bottom: calc(var(--touch-min) + var(--s8));
+}
+
+.tx-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.tx-form__label {
+  font-weight: var(--fw-medium);
+}
+
+.tx-form__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0 calc(-1 * var(--s4));
+  padding: 0 var(--s4);
+  max-height: calc(var(--touch-min) * 2 + var(--s2));
+  overflow-y: auto;
+}
+
+.tx-form__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+  margin: 0;
+  color: var(--c-expense);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-medium);
+}
+
+.tx-form__loading {
+  margin: 0;
+  color: var(--c-text-2);
+}
+
+.tx-form__sheet-note {
+  margin: 0 0 var(--s2);
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.tx-form__empty {
+  margin: 0;
+  color: var(--c-text-2);
+}
+
+/* Tombol Simpan menempel di bawah layar (DS FEAT-01.3). */
+.tx-form__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--s4));
+  padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+  background: var(--c-bg);
+}

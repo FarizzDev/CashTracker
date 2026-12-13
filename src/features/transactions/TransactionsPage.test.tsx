@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Category, Transaction } from '../../shared/db'
 import type { CategoryRepo } from '../categories/categoryRepo'
 import type { ListByMonthOptions, TransactionRepo } from './transactionRepo'
+import { seedTransactions } from './seed'
+import { TransactionList } from './TransactionList'
 import { TransactionsPage } from './TransactionsPage'
 
 const categories: Category[] = [
@@ -86,6 +88,7 @@ function renderPage(deps: ReturnType<typeof makeDeps>, path = '/transaksi') {
       <Routes>
         <Route path="/transaksi" element={<TransactionsPage deps={deps} />} />
         <Route path="/transaksi/baru" element={<p>Form transaksi</p>} />
+        <Route path="/grafik" element={<p>Halaman grafik</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -155,11 +158,128 @@ describe('TransactionsPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('daftar 2000 transaksi dirender bertahap dan tombol tampilkan lebih banyak', async () => {
+    const user = userEvent.setup()
+    const categoriesById = new Map(
+      categories.map((category) => [category.id, category]),
+    )
+    const transactions = seedTransactions(2000)
+
+    const { container } = render(
+      <TransactionList
+        transactions={transactions}
+        categoriesById={categoriesById}
+      />,
+    )
+
+    // Batas render default menjaga jumlah baris awal tetap kecil.
+    expect(container.querySelectorAll('.tx-item')).toHaveLength(200)
+    expect(
+      screen.getByRole('button', { name: 'Tampilkan 1800 transaksi lagi' }),
+    ).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Tampilkan 1800 transaksi lagi' }),
+    )
+    expect(container.querySelectorAll('.tx-item')).toHaveLength(400)
+  })
+
+  it('daftar 2000 transaksi tanpa batas dirender penuh dan tetap responsif', () => {
+    const categoriesById = new Map(
+      categories.map((category) => [category.id, category]),
+    )
+    const transactions = seedTransactions(2000)
+
+    const start = performance.now()
+    const { container } = render(
+      <TransactionList
+        transactions={transactions}
+        categoriesById={categoriesById}
+        initialCount={0}
+      />,
+    )
+    const elapsed = performance.now() - start
+
+    // Semua item ada (test komponen, bukan pengukuran perangkat nyata).
+    expect(container.querySelectorAll('.tx-item')).toHaveLength(2000)
+    // Render penuh di jsdom tetap harus selesai cepat; angka longgar untuk CI
+    // lambat (bukan pengukuran perangkat nyata, lihat catatan task).
+    expect(elapsed).toBeLessThan(10000)
+  })
+
+  it('seed deterministik: pola tanggal, tipe, dan nominal tetap', () => {
+    const transactions = seedTransactions(10, { month: '2026-11' })
+
+    expect(transactions).toHaveLength(10)
+    expect(transactions[0]).toMatchObject({
+      id: 'seed-0',
+      date: '2026-11-01',
+      type: 'masuk',
+      amountIdr: 1000,
+      categoryId: 'cat-makan',
+    })
+    expect(transactions[9]).toMatchObject({
+      id: 'seed-9',
+      date: '2026-11-10',
+      type: 'keluar',
+      amountIdr: 10000,
+      categoryId: 'cat-transport',
+    })
+    // Tanggal naik monoton, cocok untuk grup per tanggal.
+    const dates = transactions.map((tx) => tx.date)
+    expect([...dates].sort()).toEqual(dates)
+  })
+
   it('kategori terarsip yang difilter lewat URL tetap tampil chip-nya', async () => {
     renderPage(makeDeps(), '/transaksi?category=cat-arsip')
 
     expect(
       await screen.findByRole('button', { name: /Lama/ }),
     ).toBeInTheDocument()
+  })
+
+  it('drill-down ?category=tanpa menyaring transaksi tanpa kategori', async () => {
+    const deps = makeDeps({
+      '2026-12': [
+        {
+          ...allTx[0]!,
+          id: 'tx-tanpa',
+          categoryId: null,
+          note: 'Parkir',
+        },
+      ],
+    })
+    renderPage(deps, '/transaksi?month=2026-12&category=tanpa')
+
+    await screen.findByText(/Parkir/)
+    expect(deps.listByMonth).toHaveBeenLastCalledWith({
+      month: '2026-12',
+      categoryId: null,
+    })
+  })
+
+  it('drill-down: tombol back kembali ke Grafik', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/grafik',
+          '/transaksi?month=2026-12&category=cat-makan',
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/transaksi"
+            element={<TransactionsPage deps={makeDeps()} />}
+          />
+          <Route path="/grafik" element={<p>Halaman grafik</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await screen.findByText(/Nasi goreng/)
+    await user.click(screen.getByRole('button', { name: 'Kembali' }))
+
+    expect(await screen.findByText('Halaman grafik')).toBeInTheDocument()
   })
 })

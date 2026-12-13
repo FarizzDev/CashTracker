@@ -43,3 +43,85 @@
   font-size: var(--fs-body);
   line-height: var(--lh-body);
 }
+
+/* FEAT-04-T04: kartu perbandingan bulan lalu */
+.charts-page__compare-card {
+  border-left: 4px solid var(--c-expense);
+}
+
+.charts-page__delta {
+  display: inline-block;
+  margin-top: var(--s2);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.charts-page__delta--up {
+  color: var(--c-expense);
+  background: var(--c-expense-tint);
+}
+
+.charts-page__delta--down {
+  color: var(--c-income);
+  background: var(--teal-50);
+}
+
+.charts-page__delta--neutral {
+  color: var(--c-text-2);
+  background: var(--n-50);
+}
+
+/* FEAT-04-T04: tampilan daftar grafik */
+.charts-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+}
+
+.charts-page__list-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.charts-page__list-row:last-child {
+  border-bottom: none;
+}
+
+.charts-page__list-label {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--c-text);
+}
+
+.charts-page__list-value {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-2);
+  text-align: right;
+}
+
+/* FEAT-01-T09: batas render daftar panjang */
+.tx-page__show-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--s3) 0;
+}
+
+.tx-page__list-count {
+  margin: 0 0 var(--s2);
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}

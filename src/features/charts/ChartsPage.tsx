@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { getAppDb } from '../../shared/db'
 import { monthKey } from '../../shared/lib/date'
 import { formatRupiah } from '../../shared/lib/money'
@@ -11,8 +12,17 @@ import {
   EmptyState,
   MonthPicker,
 } from '../../shared/ui'
+import { NO_CATEGORY_PARAM } from '../transactions/listParams'
 import { BarChart, type BarChartItem } from './BarChart'
-import { createChartQueries, type ChartQueries } from './chartQueries'
+import { barChartRows } from './barChartData'
+import {
+  createChartQueries,
+  deltaText,
+  previousMonthKey,
+  type CategoryExpense,
+  type ChartQueries,
+  type TotalByType,
+} from './chartQueries'
 import './charts-page.css'
 
 export interface ChartsPageDeps {
@@ -29,35 +39,120 @@ async function defaultDeps(): Promise<ChartsPageDeps> {
   return { chartQueries: createChartQueries(db) }
 }
 
-/** Tab Grafik (FEAT-04.1): ringkasan bulan dan pengeluaran per kategori. */
-export function ChartsPage({ deps }: ChartsPageProps) {
-  const [month, setMonth] = useState(() => monthKey(new Date()))
+interface ChartsData {
+  totals: TotalByType
+  previousTotals: TotalByType
+  byCategory: CategoryExpense[]
+}
 
-  const load = useCallback(async () => {
+/** Label kategori yang sama dengan batang grafik (ikon ikut bila ada). */
+function categoryLabel(row: CategoryExpense): string {
+  return row.icon ? `${row.icon} ${row.categoryName}` : row.categoryName
+}
+
+/**
+ * Tampilan "Lihat sebagai daftar": data grafik sebagai teks daftar berisi
+ * semua angkanya (nilai, persen, dan seri pembanding bila ada), untuk
+ * pengguna pembaca layar. Memakai normalisasi yang sama dengan BarChart.
+ */
+function ChartDataList({
+  label,
+  items,
+  seriesLabel,
+  compareLabel,
+}: {
+  label: string
+  items: readonly BarChartItem[]
+  seriesLabel?: string
+  compareLabel?: string
+}) {
+  const rows = barChartRows(items)
+
+  return (
+    <dl className="charts-page__list" aria-label={label}>
+      {rows.map((row, index) => (
+        <div className="charts-page__list-row" key={`${row.label}-${index}`}>
+          <dt className="charts-page__list-label">{row.label}</dt>
+          <dd className="charts-page__list-value">
+            {seriesLabel ? `${seriesLabel}: ` : ''}
+            {formatRupiah(row.value)} ({row.percent}%)
+            {row.compare !== null && (
+              <>
+                {' · '}
+                {compareLabel ? `${compareLabel}: ` : ''}
+                {formatRupiah(row.compare)} ({row.comparePercent ?? 0}%)
+              </>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/**
+ * Tab Grafik (FEAT-04.1): ringkasan bulan, per kategori, dan perbandingan
+ * dengan bulan lalu. Batang kategori bisa diketuk untuk membuka daftar
+ * transaksi terfilter (FEAT-04.2).
+ */
+export function ChartsPage({ deps }: ChartsPageProps) {
+  const navigate = useNavigate()
+  const [month, setMonth] = useState(() => monthKey(new Date()))
+  const [asList, setAsList] = useState(false)
+
+  const load = useCallback(async (): Promise<ChartsData> => {
     const source = deps ?? (await defaultDeps())
-    const [totals, byCategory] = await Promise.all([
+    const [totals, previousTotals, byCategory] = await Promise.all([
       source.chartQueries.totalsByType(month),
+      source.chartQueries.totalsByType(previousMonthKey(month)),
       source.chartQueries.expenseByCategory(month),
     ])
-    return { totals, byCategory }
+    return { totals, previousTotals, byCategory }
   }, [deps, month])
 
   const { data, error, loading, reload } = useAsyncData(load)
 
   const totals = data?.totals ?? { income: 0, expense: 0 }
+  const previousTotals = data?.previousTotals ?? { income: 0, expense: 0 }
   const byCategory = data?.byCategory ?? []
   const empty = data !== null && totals.income === 0 && totals.expense === 0
+
+  // Kartu perbandingan hanya tampil bila bulan lalu punya data.
+  const hasPrevious = previousTotals.income > 0 || previousTotals.expense > 0
+  const comparisonDelta = deltaText(totals.expense, previousTotals.expense)
 
   const comparisonItems: BarChartItem[] = [
     { label: 'Masuk', value: totals.income, color: 'teal' },
     { label: 'Keluar', value: totals.expense, color: 'rose' },
   ]
 
+  const previousItems: BarChartItem[] = [
+    {
+      label: 'Keluar',
+      value: totals.expense,
+      color: 'rose',
+      compareValue: previousTotals.expense,
+      compareColor: 'grey',
+    },
+  ]
+
   const categoryItems: BarChartItem[] = byCategory.map((row) => ({
-    label: row.icon ? `${row.icon} ${row.categoryName}` : row.categoryName,
+    label: categoryLabel(row),
     value: row.amountIdr,
     color: 'rose',
   }))
+
+  /**
+   * Ketuk batang kategori → Daftar Transaksi terfilter kategori dan bulan
+   * yang sedang dilihat. Transaksi tanpa kategori memakai param khusus.
+   */
+  const openCategory = (index: number) => {
+    const row = byCategory[index]
+    if (!row) return
+    const params = new URLSearchParams({ month })
+    params.set('category', row.categoryId ?? NO_CATEGORY_PARAM)
+    void navigate(`/transaksi?${params.toString()}`)
+  }
 
   return (
     <>
@@ -84,7 +179,14 @@ export function ChartsPage({ deps }: ChartsPageProps) {
           <>
             <Card as="section" className="charts-page__card">
               <h2 className="charts-page__heading">Masuk vs Keluar</h2>
-              <BarChart items={comparisonItems} formatValue={formatRupiah} />
+              {asList ? (
+                <ChartDataList
+                  label="Masuk vs Keluar"
+                  items={comparisonItems}
+                />
+              ) : (
+                <BarChart items={comparisonItems} formatValue={formatRupiah} />
+              )}
               <p className="charts-page__diff">
                 Selisih {formatRupiah(totals.income - totals.expense)}
               </p>
@@ -96,10 +198,53 @@ export function ChartsPage({ deps }: ChartsPageProps) {
                 <p className="charts-page__empty">
                   Belum ada pengeluaran bulan ini
                 </p>
+              ) : asList ? (
+                <ChartDataList
+                  label="Pengeluaran per kategori"
+                  items={categoryItems}
+                />
               ) : (
-                <BarChart items={categoryItems} formatValue={formatRupiah} />
+                <BarChart
+                  items={categoryItems}
+                  formatValue={formatRupiah}
+                  onSelect={(_item, index) => openCategory(index)}
+                />
               )}
             </Card>
+
+            {hasPrevious && (
+              <Card as="section" className="charts-page__card">
+                <h2 className="charts-page__heading">Dibanding bulan lalu</h2>
+                {asList ? (
+                  <ChartDataList
+                    label="Dibanding bulan lalu"
+                    items={previousItems}
+                    seriesLabel="Bulan ini"
+                    compareLabel="Bulan lalu"
+                  />
+                ) : (
+                  <BarChart
+                    items={previousItems}
+                    seriesLabel="Bulan ini"
+                    compareLabel="Bulan lalu"
+                    formatValue={formatRupiah}
+                  />
+                )}
+                {comparisonDelta && (
+                  <p className="charts-page__diff">{comparisonDelta}</p>
+                )}
+              </Card>
+            )}
+
+            <div className="charts-page__view-toggle">
+              <Button
+                variant="text"
+                aria-pressed={asList}
+                onClick={() => setAsList((value) => !value)}
+              >
+                {asList ? 'Lihat sebagai grafik' : 'Lihat sebagai daftar'}
+              </Button>
+            </div>
           </>
         ) : null}
       </div>

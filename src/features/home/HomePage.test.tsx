@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Category, Transaction } from '../../shared/db'
 import type { CategoryRepo } from '../categories/categoryRepo'
 import type { TransactionRepo } from '../transactions/transactionRepo'
+import type { BudgetRepo } from '../budgets/budgetRepo'
+import type { BudgetQueries } from '../budgets/budgetStatus'
 import { HomePage } from './HomePage'
 
 const categories: Category[] = [
@@ -55,6 +57,7 @@ function renderHome(deps: ReturnType<typeof makeDeps>) {
         <Route path="/" element={<HomePage deps={deps} />} />
         <Route path="/transaksi" element={<p>Halaman transaksi</p>} />
         <Route path="/transaksi/baru" element={<p>Form transaksi</p>} />
+        <Route path="/anggaran" element={<p>Halaman anggaran</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -94,6 +97,38 @@ describe('HomePage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Lihat semua' }))
     expect(screen.getByText('Halaman transaksi')).toBeInTheDocument()
+  })
+
+  it('anggaran terlewati: Alert di Beranda, LIHAT membuka anggaran', async () => {
+    const user = userEvent.setup()
+    const deps = {
+      ...makeDeps([makeTx('tx1', null)]),
+      budgetRepo: {
+        listByMonth: vi.fn(async () => [
+          {
+            id: 'bud-1',
+            month: '2026-12',
+            categoryId: 'cat-makan',
+            amountIdr: 30000,
+            createdAt: '2026-12-01T00:00:00.000Z',
+            updatedAt: '2026-12-01T00:00:00.000Z',
+          },
+        ]),
+      } as unknown as BudgetRepo,
+      budgetQueries: {
+        spentByCategory: vi.fn(async () => [
+          { categoryId: 'cat-makan', amountIdr: 35000 },
+        ]),
+        totalExpense: vi.fn(async () => 35000),
+      } as unknown as BudgetQueries,
+    }
+    renderHome(deps)
+
+    expect(
+      await screen.findByText(/Anggaran Makan terlewati Rp 5\.000\./),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'LIHAT' }))
+    expect(screen.getByText('Halaman anggaran')).toBeInTheDocument()
   })
 
   it('mengetuk item membuka form ubah dengan id transaksi', async () => {

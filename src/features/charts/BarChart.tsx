@@ -1,21 +1,13 @@
 import { cx } from '../../shared/lib/cx'
 import { formatThousands } from '../../shared/lib/money'
+import {
+  barChartRows,
+  type BarChartColor,
+  type BarChartItem,
+} from './barChartData'
 import './BarChart.css'
 
-/** Token warna batang yang diizinkan (DS bagian 6): teal, rose, abu. */
-export type BarChartColor = 'teal' | 'rose' | 'grey'
-
-export interface BarChartItem {
-  label: string
-  /** Nilai seri utama (rupiah). Dibulatkan ke integer dan dijepit di 0. */
-  value: number
-  /** Token warna batang utama; default 'rose' (pengeluaran). */
-  color?: BarChartColor
-  /** Nilai seri pembanding; bila ada, tampil sebagai batang pasangan berpola. */
-  compareValue?: number
-  /** Token warna batang pembanding; default 'grey'. */
-  compareColor?: BarChartColor
-}
+export type { BarChartColor, BarChartItem, BarChartRow } from './barChartData'
 
 export interface BarChartProps {
   items: readonly BarChartItem[]
@@ -27,27 +19,17 @@ export interface BarChartProps {
   ariaLabel?: string
   /** Format nilai tertulis; default pemisah ribuan. */
   formatValue?: (value: number) => string
+  /**
+   * Bila diisi, tiap baris menjadi tombol yang bisa diketuk (mis. drill-down
+   * ke daftar transaksi). Indeks mengikuti urutan `items`.
+   */
+  onSelect?: (item: BarChartItem, index: number) => void
   className?: string
 }
 
-/** Nilai aman untuk grafik: finite, tak negatif, integer rupiah. */
-function toAmount(value: number): number {
-  return Number.isFinite(value) && value > 0 ? Math.round(value) : 0
-}
-
 /**
- * Bagian nilai terhadap total semua batang (semua seri), persen integer.
- * Total kosong -> 0, jadi tidak pernah membagi nol. Pembulatan bisa membuat
- * jumlah persen tidak tepat 100.
- */
-function sharePercent(value: number, total: number): number {
-  if (total <= 0) return 0
-  return Math.round((value * 100) / total)
-}
-
-/**
- * Lebar batang (persen, presisi penuh, 0..100). Dipisah dari `sharePercent`
- * supaya batang bernilai kecil tidak hilang karena pembulatan label.
+ * Lebar batang (persen, presisi penuh, 0..100). Dipisah dari persentase label
+ * supaya batang bernilai kecil tidak hilang karena pembulatan.
  */
 function barWidth(value: number, total: number): number {
   if (total <= 0) return 0
@@ -66,19 +48,11 @@ export function BarChart({
   compareLabel,
   ariaLabel,
   formatValue = formatThousands,
+  onSelect,
   className,
 }: BarChartProps) {
-  const hasCompare = items.some((item) => item.compareValue !== undefined)
-  const rows = items.map((item) => ({
-    label: item.label,
-    value: toAmount(item.value),
-    color: item.color ?? 'rose',
-    compare:
-      hasCompare && item.compareValue !== undefined
-        ? toAmount(item.compareValue)
-        : null,
-    compareColor: item.compareColor ?? 'grey',
-  }))
+  const rows = barChartRows(items)
+  const hasCompare = rows.some((row) => row.compare !== null)
   const total = rows.reduce(
     (sum, row) => sum + row.value + (row.compare ?? 0),
     0,
@@ -87,11 +61,11 @@ export function BarChart({
   const summary = rows
     .map((row) => {
       const parts = [
-        `${row.label}: ${formatValue(row.value)} (${sharePercent(row.value, total)}%)`,
+        `${row.label}: ${formatValue(row.value)} (${row.percent}%)`,
       ]
       if (row.compare !== null) {
         parts.push(
-          `${compareLabel ?? 'pembanding'}: ${formatValue(row.compare)} (${sharePercent(row.compare, total)}%)`,
+          `${compareLabel ?? 'pembanding'}: ${formatValue(row.compare)} (${row.comparePercent ?? 0}%)`,
         )
       }
       return parts.join(', ')
@@ -104,12 +78,12 @@ export function BarChart({
       ? `Grafik batang: ${summary}`
       : 'Grafik batang kosong'
 
-  function valueText(amount: number, color: BarChartColor) {
+  function valueText(amount: number, color: BarChartColor, percent: number) {
     return (
       <span className={cx('bar-chart__value', `bar-chart__value--${color}`)}>
         {formatValue(amount)}
         <span aria-hidden="true"> · </span>
-        <span>{sharePercent(amount, total)}%</span>
+        <span>{percent}%</span>
       </span>
     )
   }
@@ -143,39 +117,60 @@ export function BarChart({
         <p className="bar-chart__empty">Belum ada data grafik.</p>
       ) : (
         <ul className="bar-chart__list">
-          {rows.map((row, index) => (
-            <li key={`${row.label}-${index}`} className="bar-chart__row">
-              <div className="bar-chart__head">
-                <span className="bar-chart__label">{row.label}</span>
-                <span className="bar-chart__values">
-                  {valueText(row.value, row.color)}
-                  {row.compare !== null &&
-                    valueText(row.compare, row.compareColor)}
-                </span>
-              </div>
-              <div className="bar-chart__track">
-                <div
-                  className={cx(
-                    'bar-chart__bar',
-                    `bar-chart__bar--${row.color}`,
-                  )}
-                  style={{ width: `${barWidth(row.value, total)}%` }}
-                />
-              </div>
-              {row.compare !== null && (
+          {rows.map((row, index) => {
+            const content = (
+              <>
+                <div className="bar-chart__head">
+                  <span className="bar-chart__label">{row.label}</span>
+                  <span className="bar-chart__values">
+                    {valueText(row.value, row.color, row.percent)}
+                    {row.compare !== null &&
+                      valueText(
+                        row.compare,
+                        row.compareColor,
+                        row.comparePercent ?? 0,
+                      )}
+                  </span>
+                </div>
                 <div className="bar-chart__track">
                   <div
                     className={cx(
                       'bar-chart__bar',
-                      'bar-chart__bar--pattern',
-                      `bar-chart__bar--${row.compareColor}`,
+                      `bar-chart__bar--${row.color}`,
                     )}
-                    style={{ width: `${barWidth(row.compare, total)}%` }}
+                    style={{ width: `${barWidth(row.value, total)}%` }}
                   />
                 </div>
-              )}
-            </li>
-          ))}
+                {row.compare !== null && (
+                  <div className="bar-chart__track">
+                    <div
+                      className={cx(
+                        'bar-chart__bar',
+                        'bar-chart__bar--pattern',
+                        `bar-chart__bar--${row.compareColor}`,
+                      )}
+                      style={{ width: `${barWidth(row.compare, total)}%` }}
+                    />
+                  </div>
+                )}
+              </>
+            )
+            return (
+              <li key={`${row.label}-${index}`}>
+                {onSelect ? (
+                  <button
+                    type="button"
+                    className="bar-chart__row bar-chart__row--action"
+                    onClick={() => onSelect(items[index], index)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className="bar-chart__row">{content}</div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
     </figure>

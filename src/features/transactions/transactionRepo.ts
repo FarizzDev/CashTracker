@@ -97,7 +97,7 @@ function assertDate(date: string): void {
   const month = Number(match[2])
   const day = Number(match[3])
   const maxDay =
-    month === 2 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[month - 1] ?? 0
+    month === 2 && isLeapYear(year) ? 29 : (DAYS_IN_MONTH[month - 1] ?? 0)
   if (month < 1 || month > 12 || day < 1 || day > maxDay) {
     throw new Error(`Tanggal tidak valid: ${date}`)
   }

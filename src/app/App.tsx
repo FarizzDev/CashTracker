@@ -13,10 +13,9 @@ import { ChartsPage } from '../features/charts/ChartsPage'
 import { HomePage } from '../features/home/HomePage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { AboutPage, LocalDataNoticePage } from '../features/settings/info-pages'
-import {
-  TransactionFormPage,
-  TransactionsPage,
-} from '../features/transactions/TransactionsPage'
+import { TransactionsPage } from '../features/transactions/TransactionsPage'
+import { TransactionFormPage } from '../features/transactions/TransactionFormPage'
+import { ToastProvider } from '../shared/ui'
 import { FormLayout } from './layout/FormLayout'
 import { TabLayout } from './layout/TabLayout'
 import { OnboardingScreen } from './OnboardingScreen'
@@ -63,7 +62,8 @@ function useOnboarding() {
 
 export function AppRoutes() {
   return (
-    <Routes>
+    <ToastProvider>
+      <Routes>
       {devPages && <Route path="/dev/*" element={<DevPageRoute />} />}
       <Route element={<TabLayout />}>
         <Route index element={<HomePage />} />
@@ -78,8 +78,9 @@ export function AppRoutes() {
         <Route path="pengaturan/tentang" element={<AboutPage />} />
         <Route path="pengaturan/data" element={<LocalDataNoticePage />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </ToastProvider>
   )
 }
 

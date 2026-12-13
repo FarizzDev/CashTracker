@@ -53,6 +53,23 @@
   min-width: 0;
 }
 
+/* Baris yang bisa diketuk (drill-down): reset tombol, tetap seperti baris. */
+.bar-chart__row--action {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bar-chart__row--action:active {
+  background: var(--c-track);
+}
+
 .bar-chart__head {
   display: flex;
   flex-wrap: wrap;

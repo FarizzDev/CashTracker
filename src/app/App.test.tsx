@@ -85,7 +85,7 @@ describe('App shell (T10)', () => {
   it('form layout tidak menampilkan BottomNav', () => {
     renderAt('/transaksi/baru')
     expect(
-      screen.getByRole('heading', { name: 'Tambah Transaksi' }),
+      screen.getByRole('heading', { name: 'Catat transaksi' }),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('navigation', { name: 'Navigasi utama' }),

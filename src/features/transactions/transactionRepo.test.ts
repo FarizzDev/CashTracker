@@ -126,7 +126,10 @@ describe('update', () => {
     })
 
     await new Promise((r) => setTimeout(r, 10))
-    const updated = await repo.update(created.id, { amountIdr: 75000, note: 'Updated' })
+    const updated = await repo.update(created.id, {
+      amountIdr: 75000,
+      note: 'Updated',
+    })
 
     expect(updated.amountIdr).toBe(75000)
     expect(updated.note).toBe('Updated')
@@ -222,7 +225,14 @@ describe('restore', () => {
 
   it('throws when restoring a transaction without id', async () => {
     await expect(
-      repo.restore({ ...(await repo.create({ type: 'keluar', amountIdr: 1, date: '2026-12-01' })), id: '' }),
+      repo.restore({
+        ...(await repo.create({
+          type: 'keluar',
+          amountIdr: 1,
+          date: '2026-12-01',
+        })),
+        id: '',
+      }),
     ).rejects.toThrow(/tanpa id/)
   })
 })

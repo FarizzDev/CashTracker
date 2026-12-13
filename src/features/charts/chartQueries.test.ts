@@ -6,6 +6,7 @@ import { createSqlJsAdapter, openSqlJsDb } from '../../shared/db/sqljs-adapter'
 import {
   createChartQueries,
   delta,
+  deltaText,
   percent,
   previousMonthKey,
 } from './chartQueries'
@@ -63,6 +64,13 @@ describe('fungsi murni', () => {
     expect(delta(80, 100)).toBe(-20)
     expect(delta(100, 0)).toBeNull()
     expect(delta(100, -5)).toBeNull()
+  })
+
+  it('deltaText: naik, turun, sama, dan null bila pembanding kosong', () => {
+    expect(deltaText(112000, 100000)).toBe('naik 12% dari bulan lalu')
+    expect(deltaText(80000, 100000)).toBe('turun 20% dari bulan lalu')
+    expect(deltaText(100000, 100000)).toBe('sama dengan bulan lalu')
+    expect(deltaText(100000, 0)).toBeNull()
   })
 })
 

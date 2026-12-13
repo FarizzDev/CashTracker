@@ -14,11 +14,11 @@ import {
   AppBar,
   Button,
   Chip,
-  EmptyState,
   Fab,
   MonthPicker,
 } from '../../shared/ui'
 import { TransactionList } from './TransactionList'
+import { NO_CATEGORY_PARAM } from './listParams'
 import './transactions.css'
 
 export interface TransactionsDeps {
@@ -66,14 +66,18 @@ export function TransactionsPage({ deps }: TransactionsPageProps) {
     // Kategori dimuat dulu: filter kategori dari URL yang tidak dikenal
     // diabaikan, dan kategori terarsip tetap dianggap dikenal.
     const categories = await repos.categoryRepo.list({ includeArchived: true })
-    const knownCategory =
-      categoryId !== null && categories.some((c) => c.id === categoryId)
-        ? categoryId
-        : undefined
+    // Drill-down dari Grafik: ?category=tanpa berarti hanya transaksi tanpa
+    // kategori (tidak punya id, jadi pakai penanda khusus).
+    const categoryFilter =
+      categoryId === NO_CATEGORY_PARAM
+        ? null
+        : categoryId !== null && categories.some((c) => c.id === categoryId)
+          ? categoryId
+          : undefined
     const transactions = await repos.transactionRepo.listByMonth({
       month,
       ...(type !== 'semua' ? { type } : {}),
-      ...(knownCategory !== undefined ? { categoryId: knownCategory } : {}),
+      ...(categoryFilter !== undefined ? { categoryId: categoryFilter } : {}),
     })
     return { transactions, categories }
   }, [deps, month, type, categoryId])
@@ -125,7 +129,11 @@ export function TransactionsPage({ deps }: TransactionsPageProps) {
 
   return (
     <>
-      <AppBar title="Transaksi" />
+      <AppBar
+        title="Transaksi"
+        // Drill-down dari Grafik (?category=) bisa kembali ke halaman asal.
+        onBack={categoryId !== null ? () => void navigate(-1) : undefined}
+      />
 
       <div className="tx-page">
         <div className="tx-page__month">
@@ -193,16 +201,3 @@ export function TransactionsPage({ deps }: TransactionsPageProps) {
   )
 }
 
-/** Placeholder form tambah transaksi (FEAT-01), memakai form layout. */
-export function TransactionFormPage() {
-  const navigate = useNavigate()
-
-  return (
-    <>
-      <AppBar title="Tambah Transaksi" onBack={() => void navigate(-1)} />
-      <EmptyState icon="✍️" title="Form transaksi">
-        Form nominal, kategori, dan catatan menyusul di FEAT-01.
-      </EmptyState>
-    </>
-  )
-}

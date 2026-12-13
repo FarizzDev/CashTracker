@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import { BarChart, type BarChartItem } from './BarChart'
 
 function barWidths(container: HTMLElement): number[] {
@@ -55,10 +56,7 @@ describe('BarChart', () => {
     ]
     const { container } = render(<BarChart items={items} />)
 
-    expect(valueTexts(container)).toEqual([
-      '75.000 · 75%',
-      '25.000 · 25%',
-    ])
+    expect(valueTexts(container)).toEqual(['75.000 · 75%', '25.000 · 25%'])
     expect(barWidths(container)).toEqual([75, 25])
   })
 
@@ -119,5 +117,33 @@ describe('BarChart', () => {
     )
     expect(container.firstChild).toHaveClass('bar-chart', 'ringkasan-grafik')
     expect(valueTexts(container)).toEqual(['Rp 50000 · 100%'])
+  })
+
+  it('onSelect: baris jadi tombol dan memanggil callback dengan item + indeks', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const items: BarChartItem[] = [
+      { label: 'Makan', value: 100000 },
+      { label: 'Transport', value: 25000 },
+    ]
+    const { container } = render(<BarChart items={items} onSelect={onSelect} />)
+
+    const buttons = container.querySelectorAll<HTMLButtonElement>(
+      'button.bar-chart__row',
+    )
+    expect(buttons).toHaveLength(2)
+    expect(container.querySelector('.bar-chart__row--action')).not.toBeNull()
+
+    await user.click(buttons[1]!)
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(items[1], 1)
+  })
+
+  it('tanpa onSelect: baris bukan tombol', () => {
+    const { container } = render(
+      <BarChart items={[{ label: 'Makan', value: 1000 }]} />,
+    )
+
+    expect(container.querySelector('button.bar-chart__row')).toBeNull()
   })
 })
