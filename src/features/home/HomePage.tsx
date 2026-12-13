@@ -1,10 +1,63 @@
+import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
-import { AppBar, EmptyState } from '../../shared/ui'
+import { getAppDb } from '../../shared/db'
+import type { Category, Transaction } from '../../shared/db'
+import type { TransactionRepo } from '../transactions/transactionRepo'
+import { createTransactionRepo } from '../transactions/transactionRepo'
+import type { CategoryRepo } from '../categories/categoryRepo'
+import { createCategoryRepo } from '../categories/categoryRepo'
+import { monthKey } from '../../shared/lib/date'
+import { formatRupiah } from '../../shared/lib/money'
+import { useAsyncData } from '../../shared/lib/useAsyncData'
+import { Alert, AppBar, Button, Card, EmptyState, Fab } from '../../shared/ui'
 import { SettingsIcon } from '../../shared/ui/icons'
+import { TransactionItem } from '../transactions/TransactionItem'
+import './home.css'
 
-/** Beranda sementara: judul aplikasi + akses pengaturan. */
-export function HomePage() {
+export interface HomeDeps {
+  transactionRepo: TransactionRepo
+  categoryRepo: CategoryRepo
+}
+
+export interface HomePageProps {
+  /** Repo palsu untuk test; default dibangun dari database aplikasi. */
+  deps?: HomeDeps
+}
+
+async function defaultDeps(): Promise<HomeDeps> {
+  const db = await getAppDb()
+  return {
+    transactionRepo: createTransactionRepo(db),
+    categoryRepo: createCategoryRepo(db),
+  }
+}
+
+interface HomeData {
+  summary: { income: number; expense: number; balance: number }
+  latest: Transaction[]
+  categories: Category[]
+}
+
+/** Beranda (FEAT-01.1): ringkasan bulan ini, transaksi terbaru, FAB tambah. */
+export function HomePage({ deps }: HomePageProps) {
   const navigate = useNavigate()
+  const month = monthKey(new Date())
+
+  const load = useCallback(async (): Promise<HomeData> => {
+    const repos = deps ?? (await defaultDeps())
+    const [summary, latest, categories] = await Promise.all([
+      repos.transactionRepo.summaryForMonth(month),
+      repos.transactionRepo.latest(5),
+      repos.categoryRepo.list({ includeArchived: true }),
+    ])
+    return { summary, latest, categories }
+  }, [deps, month])
+
+  const { data, error, loading, reload } = useAsyncData(load)
+
+  const categoriesById = new Map(
+    (data?.categories ?? []).map((category) => [category.id, category]),
+  )
 
   return (
     <>
@@ -21,9 +74,97 @@ export function HomePage() {
           </button>
         }
       />
-      <EmptyState icon="💰" title="Belum ada transaksi">
-        Saldo dan ringkasan bulan ini akan tampil di sini.
-      </EmptyState>
+
+      <div className="home">
+        {error ? (
+          <div className="home__error">
+            <Alert variant="bad">Gagal memuat data.</Alert>
+            <Button variant="secondary" onClick={reload}>
+              Coba lagi
+            </Button>
+          </div>
+        ) : !data ? (
+          <p className="home__loading" aria-busy={loading}>
+            Memuat…
+          </p>
+        ) : (
+          <>
+            <Card as="section" className="home__summary">
+              <p className="home__summary-label">Saldo bulan ini</p>
+              <p className="home__summary-balance">
+                {formatRupiah(data.summary.balance)}
+              </p>
+              <dl className="home__summary-row">
+                <div className="home__summary-item">
+                  <dt>Masuk</dt>
+                  <dd className="home__summary-in">
+                    {formatRupiah(data.summary.income)}
+                  </dd>
+                </div>
+                <div className="home__summary-item">
+                  <dt>Keluar</dt>
+                  <dd className="home__summary-out">
+                    {formatRupiah(data.summary.expense)}
+                  </dd>
+                </div>
+              </dl>
+            </Card>
+
+            {/* Slot Alert anggaran terlewati menyusul di FEAT-03-T06. */}
+
+            <section className="home__latest" aria-label="Terbaru">
+              <div className="home__latest-head">
+                <h2 className="home__section-title">Terbaru</h2>
+                {data.latest.length > 0 && (
+                  <Button
+                    variant="text"
+                    onClick={() => void navigate('/transaksi')}
+                  >
+                    Lihat semua
+                  </Button>
+                )}
+              </div>
+
+              {data.latest.length === 0 ? (
+                <EmptyState
+                  icon="💰"
+                  title="Belum ada transaksi"
+                  action={
+                    <Button onClick={() => void navigate('/transaksi/baru')}>
+                      Catat transaksi pertama
+                    </Button>
+                  }
+                />
+              ) : (
+                <Card>
+                  <ul className="home__latest-list">
+                    {data.latest.map((tx) => (
+                      <li key={tx.id}>
+                        <TransactionItem
+                          transaction={tx}
+                          category={
+                            tx.categoryId
+                              ? (categoriesById.get(tx.categoryId) ?? null)
+                              : null
+                          }
+                          onSelect={() =>
+                            void navigate(`/transaksi/baru?id=${tx.id}`)
+                          }
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+
+      <Fab
+        label="Tambah transaksi"
+        onClick={() => void navigate('/transaksi/baru')}
+      />
     </>
   )
 }

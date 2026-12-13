@@ -1,5 +1,9 @@
 export type { DbAdapter, DbParams, DbValue } from './adapter'
-export { createCapacitorAdapter, openCapacitorConnection } from './capacitor-adapter'
+export { getAppDb } from './app-db'
+export {
+  createCapacitorAdapter,
+  openCapacitorConnection,
+} from './capacitor-adapter'
 export { openDatabase, type DbBackend, type OpenDatabaseOptions } from './db'
 export {
   rowToBudget,

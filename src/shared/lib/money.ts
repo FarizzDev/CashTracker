@@ -16,3 +16,15 @@ export function parseRupiah(input: string): number | null {
   if (digits === '') return null
   return Number(digits)
 }
+
+/**
+ * Integer rupiah → "Rp 1.234.567" untuk ditampilkan. Saldo boleh negatif:
+ * -35000 → "-Rp 35.000". Nilai bukan integer aman → '' (sama seperti
+ * formatThousands).
+ */
+export function formatRupiah(amount: number): string {
+  if (!Number.isSafeInteger(amount)) return ''
+  return amount < 0
+    ? `-Rp ${formatThousands(-amount)}`
+    : `Rp ${formatThousands(amount)}`
+}

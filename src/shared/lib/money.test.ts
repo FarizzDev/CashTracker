@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_RUPIAH_DIGITS, formatThousands, parseRupiah } from './money'
+import {
+  MAX_RUPIAH_DIGITS,
+  formatRupiah,
+  formatThousands,
+  parseRupiah,
+} from './money'
 
 describe('formatThousands', () => {
   it.each([
@@ -41,5 +46,22 @@ describe('parseRupiah', () => {
     const result = parseRupiah('9'.repeat(MAX_RUPIAH_DIGITS + 5))
     expect(String(result)).toHaveLength(MAX_RUPIAH_DIGITS)
     expect(Number.isSafeInteger(result)).toBe(true)
+  })
+})
+
+describe('formatRupiah', () => {
+  it.each([
+    [0, 'Rp 0'],
+    [35000, 'Rp 35.000'],
+    [1234567, 'Rp 1.234.567'],
+    [-35000, '-Rp 35.000'],
+    [-1, '-Rp 1'],
+  ])('%i → %s', (input, expected) => {
+    expect(formatRupiah(input)).toBe(expected)
+  })
+
+  it('menolak nilai yang bukan integer aman', () => {
+    expect(formatRupiah(1.5)).toBe('')
+    expect(formatRupiah(Number.NaN)).toBe('')
   })
 })

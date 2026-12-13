@@ -1,0 +1,105 @@
+/* Beranda (FEAT-01.1). Hanya token semantik, tanpa warna mentah. */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding-bottom: calc(var(--s12) + var(--s8));
+}
+
+.home__loading {
+  margin: 0;
+  color: var(--c-text-2);
+}
+
+.home__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.home__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.home__summary-label {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.home__summary-balance {
+  margin: 0;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--fw-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.home__summary-row {
+  display: flex;
+  gap: var(--s6);
+  margin: var(--s2) 0 0;
+}
+
+.home__summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.home__summary-item dt {
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.home__summary-item dd {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.home__summary-in {
+  color: var(--c-income);
+}
+
+.home__summary-out {
+  color: var(--c-expense);
+}
+
+.home__latest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.home__latest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.home__section-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+
+.home__latest-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home__latest-list li + li {
+  border-top: 1px solid var(--c-divider);
+}

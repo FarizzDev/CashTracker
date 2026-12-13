@@ -1,0 +1,129 @@
+/* Progres anggaran (pola bud di DS). Hanya token semantik, tanpa warna mentah. */
+
+.bud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.bud + .bud {
+  margin-top: var(--s4);
+}
+
+.bud__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.bud__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+.bud__icon {
+  flex: none;
+}
+
+.bud__amount,
+.bud__remaining {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.bud__track {
+  height: var(--s2);
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--c-track);
+}
+
+.bud__fill {
+  height: 100%;
+  border-radius: var(--r-full);
+}
+
+/* Aman: teal solid. */
+.bud__fill--aman {
+  background: var(--c-primary);
+}
+
+/* Hampir habis: pola garis teal/permukaan, bukan warna mentah. */
+.bud__fill--hampir {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c-primary) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+/* Terlewati: rose solid. */
+.bud__fill--terlewati {
+  background: var(--c-expense);
+}
+
+/* ---------- Halaman Anggaran ---------- */
+.budgets-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s2) 0 var(--s6);
+}
+
+.budgets-page__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  margin: 0;
+  color: var(--c-text-2);
+}
+
+.budgets-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.budgets-page__heading {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+
+.budgets-page__total {
+  margin: 0;
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.budgets-page__note {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.budgets-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

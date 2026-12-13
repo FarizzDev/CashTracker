@@ -3,14 +3,27 @@
 Owner: Muse (PM + orchestrator). Workers: OpenCode sessions on bansos/bansos2/bansos3/fm1.
 Source tasks: `docs/pm/tasks.csv` (41 tasks, FEAT-00..04).
 
-## Status audit (2026-12-13, after Wave 1)
-- Done: FEAT-00-T01..T09. Wave 1 (3 parallel OpenCode lanes, merged + verified
-  by Muse) added T05+T06 (AppBar, EmptyState, BottomSheet, ConfirmDialog,
-  MonthPicker, DatePicker, DateGroupHeader), T07+T08 (SQLite module, migration
-  runner, migration 001 + 10-category seed), T09 (date/id utils).
-  193 tests pass, build + lint green.
-- Not started: routing/tab shell (T10), onboarding/settings (T11), all feature
-  screens. Next decision: push Wave 1 to GitHub (APK rebuild) or start Wave 2.
+## Status audit (2026-12-14, after Wave 3)
+- Done: 26/41 tasks. Wave 1: FEAT-00-T01..T09 (DS components, SQLite +
+  migration 001 + seed, date/id utils), 193 tests. Wave 2: FEAT-00-T10/T11
+  (routing, tab shell, onboarding, settings), FEAT-01-T01/T02 +
+  FEAT-02-T01 (transaction/category repos), FEAT-03-T01/T02 + FEAT-04-T02
+  (budget repo/status, BarChart), 281 tests; pushed to GitHub (de894e0).
+- Wave 3 (2026-12-14, overnight): screens FEAT-01-T03..T05 (TransactionItem/
+  List/groupByDate, Beranda, Daftar Transaksi with ?month=/?category=),
+  FEAT-02-T02/T03 (Kelola Kategori, form sheet, IconPicker), FEAT-03-T03/T04
+  (BudgetProgress, Daftar Anggaran), FEAT-04-T01/T03 (chart queries,
+  Ringkasan). PM glue added first so lanes share one pattern: getAppDb()
+  singleton (src/shared/db/app-db.ts), useAsyncData hook, formatRupiah.
+  Screens take optional `deps` prop for tests, default from getAppDb().
+  Lane A first session (bansos/Fable) stalled in admission queue; killed and
+  relaunched on bansos/kimi-k3.1-pro, which finished fast. Merged + verified
+  locally: 354 tests, build + lint green. NOT pushed yet (needs user approval).
+- Known placeholders until Wave 4: transaction form (FAB/item tap go to
+  /transaksi/baru, edit via ?id=), '+ Atur anggaran' button disabled,
+  Beranda budget-alert slot is a code comment only, archive category has no
+  confirm dialog yet.
+- Next: push Wave 3 (APK rebuild) on user approval, then Wave 4 forms/flows.
 
 ## Batching rule (system-prompt injection economics)
 Bansos injects ~6.8k tokens into EVERY request; an OpenCode session makes many
@@ -46,10 +59,17 @@ requests and resends growing context each turn. Therefore:
 - Lane B: FEAT-01-T01 + T02 + FEAT-02-T01 — transaction/category repos + summary.
 - Lane C: FEAT-04-T02 BarChart + FEAT-03-T01/T02 budget repo/status logic.
 
-### Wave 3
-- Screens: FEAT-01-T03..T05, FEAT-02-T02/T03, FEAT-03-T03/T04, FEAT-04-T01/T03.
+### Wave 3 (done 2026-12-14)
+- Lane A (bansos/Kimi after Fable queue stall): FEAT-01-T03..T05.
+- Lane B (bansos2/Opus): FEAT-02-T02/T03. Lane C (bansos3/Fable):
+  FEAT-03-T03/T04 + FEAT-04-T01/T03.
 ### Wave 4
 - Forms/flows: FEAT-01-T06..T09, FEAT-02-T04, FEAT-03-T05/T06, FEAT-04-T04/T05.
+- Contracts already in place: edit transaction = /transaksi/baru?id=<id>;
+  Beranda alert slot comment marks FEAT-03-T06 insertion point;
+  chartQueries percent/delta/previousMonthKey ready for FEAT-04-T04;
+  formatDate helper lives in features/transactions (move to shared/lib if
+  another feature needs Indonesian date labels).
 ### Wave 5 (release)
 - FEAT-00-T12, T13, T14, T16. T15 is human-only (Play Console).
 

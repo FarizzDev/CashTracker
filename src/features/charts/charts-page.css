@@ -1,0 +1,45 @@
+/* Halaman Grafik (FEAT-04.1). Hanya token semantik, tanpa warna mentah. */
+
+.charts-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s2) 0 var(--s6);
+}
+
+.charts-page__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  margin: 0;
+  color: var(--c-text-2);
+}
+
+.charts-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.charts-page__heading {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+
+.charts-page__diff {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.charts-page__empty {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}

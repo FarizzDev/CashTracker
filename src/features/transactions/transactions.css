@@ -1,0 +1,128 @@
+/* Item dan daftar transaksi (FEAT-01). Hanya token semantik, tanpa warna mentah. */
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s3) 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.tx-item {
+  cursor: pointer;
+}
+
+button.tx-item:active {
+  background: var(--c-track);
+}
+
+.tx-item__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--s12);
+  height: var(--s12);
+  border-radius: var(--r-full);
+  background: var(--c-track);
+  font-size: var(--fs-title);
+  line-height: 1;
+}
+
+.tx-item__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--s1);
+}
+
+.tx-item__name {
+  overflow: hidden;
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tx-item__note {
+  color: var(--c-text-2);
+  font-weight: var(--fw-regular);
+}
+
+.tx-item__date {
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.tx-item__amount {
+  flex: none;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tx-item__amount--in {
+  color: var(--c-income);
+}
+
+.tx-item__amount--out {
+  color: var(--c-expense);
+}
+
+.tx-list__items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-list__items li + li {
+  border-top: 1px solid var(--c-divider);
+}
+
+/* ---------- Daftar Transaksi (FEAT-01.2) ---------- */
+.tx-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-bottom: calc(var(--s12) + var(--s8));
+}
+
+.tx-page__month {
+  display: flex;
+  justify-content: center;
+}
+
+.tx-page__filters {
+  display: flex;
+  gap: var(--s2);
+  margin: 0 calc(-1 * var(--s4));
+  padding: 0 var(--s4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tx-page__filters::-webkit-scrollbar {
+  display: none;
+}
+
+.tx-page__loading {
+  margin: 0;
+  color: var(--c-text-2);
+}
+
+.tx-page__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+}
