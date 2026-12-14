@@ -92,7 +92,10 @@
 .ui-fab--fixed {
   position: fixed;
   right: var(--s4);
-  bottom: calc(var(--s4) + env(safe-area-inset-bottom, 0px));
+  /* --fab-offset: tinggi nav bawah, diatur layout agar FAB tidak menimpa tab. */
+  bottom: calc(
+    var(--s4) + var(--fab-offset, 0px) + env(safe-area-inset-bottom, 0px)
+  );
   z-index: 10;
 }
 .ui-fab svg {
