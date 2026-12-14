@@ -15,7 +15,9 @@ import {
   createCategoryRepo,
   type CategoryRepo,
 } from '../categories/categoryRepo'
+import { BudgetFormSheet } from './BudgetFormSheet'
 import { BudgetProgress } from './BudgetProgress'
+import type { Budget } from '../../shared/db'
 import { createBudgetRepo, type BudgetRepo } from './budgetRepo'
 import {
   budgetStatus,
@@ -47,6 +49,9 @@ async function defaultDeps(): Promise<BudgetsPageDeps> {
 /** Tab Anggaran (FEAT-03.1): total bulanan dan progres per kategori. */
 export function BudgetsPage({ deps }: BudgetsPageProps) {
   const [month, setMonth] = useState(() => monthKey(new Date()))
+  const [formInitial, setFormInitial] = useState<Budget | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const openForm = (initial: Budget | null) => { setFormInitial(initial); setFormOpen(true) }
 
   const load = useCallback(async () => {
     const source = deps ?? (await defaultDeps())
@@ -56,7 +61,7 @@ export function BudgetsPage({ deps }: BudgetsPageProps) {
       source.budgetQueries.totalExpense(month),
       source.categoryRepo.list({ includeArchived: true }),
     ])
-    return { budgets, spending, totalExpense, categories }
+    return { budgets, spending, totalExpense, categories, source }
   }, [deps, month])
 
   const { data, error, loading, reload } = useAsyncData(load)
@@ -82,8 +87,7 @@ export function BudgetsPage({ deps }: BudgetsPageProps) {
     .sort((a, b) => b.percent - a.percent || a.name.localeCompare(b.name))
 
   const aturButton = (
-    // Form anggaran baru ada di FEAT-03-T05 (Wave 4): tombol sengaja disabled.
-    <Button variant="secondary" block disabled>
+    <Button variant="secondary" block onClick={() => openForm(null)}>
       + Atur anggaran
     </Button>
   )
@@ -110,7 +114,7 @@ export function BudgetsPage({ deps }: BudgetsPageProps) {
             icon="👛"
             title="Belum ada anggaran"
             action={
-              <Button variant="secondary" disabled>
+              <Button variant="secondary" onClick={() => openForm(null)}>
                 Atur anggaran
               </Button>
             }
@@ -120,7 +124,7 @@ export function BudgetsPage({ deps }: BudgetsPageProps) {
         ) : data ? (
           <>
             {totalBudget ? (
-              <Card as="section" className="budgets-page__card">
+              <Card as="section" className="budgets-page__card" onClick={() => openForm(totalBudget)}>
                 <BudgetProgress
                   name="Total bulanan"
                   spent={data.totalExpense}
@@ -141,7 +145,7 @@ export function BudgetsPage({ deps }: BudgetsPageProps) {
                 <h2 className="budgets-page__heading">Anggaran per kategori</h2>
                 <ul className="budgets-page__list">
                   {perCategory.map((item) => (
-                    <li key={item.budget.id}>
+                    <li key={item.budget.id} onClick={() => openForm(item.budget)}>
                       <BudgetProgress
                         name={item.name}
                         icon={item.icon}
@@ -158,6 +162,19 @@ export function BudgetsPage({ deps }: BudgetsPageProps) {
           </>
         ) : null}
       </div>
+      {data && formOpen && (
+        <BudgetFormSheet
+          key={formInitial?.id ?? 'new'}
+          open={formOpen}
+          onClose={() => setFormOpen(false)}
+          month={month}
+          budgetRepo={data.source.budgetRepo}
+          categories={data.categories.filter((c) => c.type === 'keluar' && !c.archived)}
+          budgets={data.budgets}
+          initial={formInitial}
+          onChanged={reload}
+        />
+      )}
     </>
   )
 }

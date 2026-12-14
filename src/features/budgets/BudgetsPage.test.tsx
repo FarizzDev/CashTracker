@@ -148,13 +148,13 @@ describe('BudgetsPage', () => {
     )
   })
 
-  it('empty state bila belum ada anggaran, tombol atur disabled', async () => {
+  it('empty state bila belum ada anggaran, tombol atur membuka form', async () => {
     const deps = makeDeps()
 
     render(<BudgetsPage deps={deps} />)
 
     expect(await screen.findByText('Belum ada anggaran')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Atur anggaran' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Atur anggaran' })).toBeEnabled()
   })
 
   it('pindah bulan memuat ulang data', async () => {
