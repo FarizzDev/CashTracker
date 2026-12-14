@@ -62,7 +62,7 @@ jobs:
           mkdir -p ~/.android
           echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
           test -s ~/.android/debug.keystore
-          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -i "SHA256:"
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -iE "SHA-?256"
 
       - name: Set versionCode from run number
         run: |
