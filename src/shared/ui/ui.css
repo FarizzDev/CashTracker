@@ -121,9 +121,7 @@
   position: fixed;
   right: var(--s4);
   /* --fab-offset: tinggi nav bawah, diatur layout agar FAB tidak menimpa tab. */
-  bottom: calc(
-    var(--s4) + var(--fab-offset, 0px) + env(safe-area-inset-bottom, 0px)
-  );
+  bottom: calc(var(--s3) + var(--fab-offset, 0px));
   z-index: 10;
 }
 .ui-fab svg {
@@ -588,7 +586,7 @@
   width: 100%;
   max-height: calc(100% - var(--s12));
   padding: var(--s2) var(--s4)
-    calc(var(--s6) + env(safe-area-inset-bottom, 0px));
+    calc(var(--s4) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--c-divider);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   transition: transform 150ms ease-out;

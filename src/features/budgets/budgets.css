@@ -132,7 +132,8 @@
 .bud-form {
   display: flex;
   flex-direction: column;
-  gap: var(--s4);
+  gap: var(--s3);
+  overflow-y: auto;
 }
 
 .bud-form__group {
@@ -230,4 +231,12 @@
   .bud-form__chips .ui-chip:active {
     transform: none;
   }
+}
+
+/* Tombol aksi selalu terlihat di bawah sheet, tidak ikut scroll. */
+.bud-form__actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--c-surface);
+  padding-top: var(--s2);
 }

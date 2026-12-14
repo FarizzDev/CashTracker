@@ -27,7 +27,7 @@ body {
   background: var(--c-bg);
   color: var(--c-text);
   /* FAB fixed naik di atas nav bawah (tinggi nav = --touch-min + safe-area). */
-  --fab-offset: var(--touch-min);
+  --fab-offset: calc(var(--touch-min) + var(--s2));
 }
 
 .app-shell__content {
