@@ -278,4 +278,39 @@ describe('TransactionFormPage', () => {
     expect(within(sheet).getByText('Pilih kategori')).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: /Makan/ })).toBeInTheDocument()
   })
+
+  it('urutan chip beku saat dipilih: chip terpilih tidak meloncat ke depan', async () => {
+    const user = userEvent.setup()
+    // Transaksi terbaru memakai cat-gaji... tapi tipe keluar: pakai cat-makan.
+    // Seed: "Makan" terbaru, jadi urutan awal Makan lalu Belanja.
+    const repos = makeRepos([
+      makeTx({ id: 'tx-1', categoryId: 'cat-makan' }),
+      makeTx({ id: 'tx-2', categoryId: 'cat-belanja' }),
+    ])
+    repos.categoryRepo = {
+      list: vi.fn(async () => [
+        makeCategory({ id: 'cat-belanja', name: 'Belanja', icon: '🛒' }),
+        makeCategory({ id: 'cat-makan', name: 'Makan', icon: '🍜' }),
+      ]),
+    } as unknown as CategoryRepo
+    renderForm(repos)
+
+    const chipNames = () =>
+      within(categoryGroup())
+        .getAllByRole('button')
+        .map((button) => button.textContent?.replace('✓', '').trim())
+
+    await screen.findByRole('button', { name: /Belanja/ })
+    const before = chipNames()
+    expect(before).toEqual(['Semua', '🍜 Makan', '🛒 Belanja'])
+
+    await user.click(
+      within(categoryGroup()).getByRole('button', { name: /Belanja/ }),
+    )
+
+    expect(
+      within(categoryGroup()).getByRole('button', { name: /Belanja/ }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(chipNames()).toEqual(before)
+  })
 })

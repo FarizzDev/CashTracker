@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cx } from '../lib/cx'
 import './ui.css'
+import './empty-state.css'
 
 export interface EmptyStateProps {
   /** Ikon dekoratif (emoji atau svg). */

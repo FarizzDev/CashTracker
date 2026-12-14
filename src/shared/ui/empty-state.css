@@ -1,0 +1,47 @@
+/*
+ * EmptyState (CMP-XX) – lapisan penyempurnaan di atas ui.css.
+ * Hanya token semantik, tanpa warna mentah. File ini milik EmptyState,
+ * dipisah dari ui.css agar tetap bisa dirawat sendiri.
+ */
+
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s12) var(--s4) var(--s8);
+  text-align: center;
+}
+
+/* Ikon dalam lingkaran tint lembut untuk memberi bobot visual. */
+.ui-empty__icon {
+  display: grid;
+  place-items: center;
+  width: var(--s12);
+  height: var(--s12);
+  margin-bottom: var(--s2);
+  border-radius: var(--r-full);
+  background: var(--c-primary-tint);
+  color: var(--c-on-ptint);
+  font-size: var(--fs-title);
+  line-height: 1;
+}
+
+.ui-empty__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+}
+
+.ui-empty__text {
+  max-width: 300px;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.ui-empty__action {
+  margin-top: var(--s3);
+}

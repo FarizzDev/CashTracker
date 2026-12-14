@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { useAndroidBack } from '../useAndroidBack'
 
 /**
@@ -8,13 +8,16 @@ import { useAndroidBack } from '../useAndroidBack'
  */
 export function FormLayout() {
   useAndroidBack()
+  const { pathname } = useLocation()
 
   return (
     <div className="app-shell">
       <main className="app-shell__content">
-        <Suspense fallback={null}>
-          <Outlet />
-        </Suspense>
+        <div className="app-route" key={pathname}>
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
     </div>
   )

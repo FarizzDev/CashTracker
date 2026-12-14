@@ -221,12 +221,23 @@ export function TransactionFormPage({ deps }: TransactionFormPageProps) {
     [categories],
   )
 
-  // Baris chip: kategori terpilih dulu (walau arsip), lalu terbaru dipakai.
+  // Baris chip: urutan dibekukan selama form terbuka. Urutan dihitung dari
+  // data yang termuat (kategori + yang terbaru dipakai) dan TIDAK bergantung
+  // pada pilihan, supaya chip tidak meloncat ke depan saat dipilih.
+  const orderedCategories = useMemo(
+    () => orderByRecent(typeCategories, recentIds),
+    [recentIds, typeCategories],
+  )
+
+  // Kategori terpilih yang tidak ada di daftar (mis. sudah diarsipkan) tetap
+  // tampil di ujung, tanpa menggeser chip lain.
   const chipCategories = useMemo(() => {
     const selected = categoryId ? categoriesById.get(categoryId) : undefined
-    const base = orderByRecent(typeCategories, recentIds)
-    return selected ? [selected, ...base.filter((c) => c.id !== selected.id)] : base
-  }, [categoriesById, categoryId, recentIds, typeCategories])
+    if (!selected || orderedCategories.some((c) => c.id === selected.id)) {
+      return orderedCategories
+    }
+    return [...orderedCategories, selected]
+  }, [categoriesById, categoryId, orderedCategories])
 
   // Isi sheet: kategori tipe aktif, terbaru dipakai lebih dulu.
   const sheetCategories = useMemo(

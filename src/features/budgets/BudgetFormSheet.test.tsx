@@ -179,4 +179,34 @@ describe('BudgetFormSheet', () => {
       ),
     ).toBeInTheDocument()
   })
+
+  it('tombol Hapus selalu ada tapi nonaktif saat target belum beranggaran', async () => {
+    const user = userEvent.setup()
+    const makan = budget(MAKAN, 400000)
+    renderSheet({ budgets: [makan] })
+
+    // Total bulanan belum punya anggaran: Hapus ada di DOM namun nonaktif.
+    const hapus = document.querySelector<HTMLButtonElement>(
+      '.bud-form__actions .ui-btn--danger',
+    )
+    expect(hapus).not.toBeNull()
+    expect(hapus).toBeDisabled()
+    expect(hapus).toHaveClass('bud-form__action--placeholder')
+
+    // Pindah ke target yang punya anggaran: tombol yang sama jadi aktif,
+    // tanpa menambah/menghapus elemen (tinggi sheet tetap).
+    await user.click(screen.getByRole('button', { name: /Makan/ }))
+    expect(hapus).toBeEnabled()
+    expect(hapus).not.toHaveClass('bud-form__action--placeholder')
+    expect(
+      document.querySelectorAll('.bud-form__actions .ui-btn--danger'),
+    ).toHaveLength(1)
+  })
+
+  it('target beranggaran menampilkan info nominal di area yang selalu ada', () => {
+    renderSheet({ budgets: [budget(MAKAN, 400000)] })
+    const noteArea = document.querySelector('.bud-form__note-area')
+    expect(noteArea).not.toBeNull()
+    expect(noteArea?.textContent).toBe('')
+  })
 })

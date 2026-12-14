@@ -1,5 +1,33 @@
 /* Komponen dasar – Design System v1. Hanya token, tanpa warna mentah. */
 
+/* ---------- Press feedback ---------- */
+/* Skala tekan + transisi warna singkat; hanya saat gerak diizinkan. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-btn,
+  .ui-chip,
+  .ui-fab,
+  .ui-bottomnav__item,
+  .ui-card[role='button'],
+  .ui-card[tabindex],
+  button.tx-item {
+    transition:
+      transform 130ms ease-out,
+      background-color 130ms ease-out,
+      border-color 130ms ease-out,
+      color 130ms ease-out,
+      box-shadow 130ms ease-out;
+  }
+  .ui-btn:not(:disabled):active,
+  .ui-chip:active,
+  .ui-fab:active,
+  .ui-bottomnav__item:active,
+  .ui-card[role='button']:active,
+  .ui-card[tabindex]:active,
+  button.tx-item:active {
+    transform: scale(0.98);
+  }
+}
+
 /* ---------- Button ---------- */
 .ui-btn {
   display: inline-flex;
@@ -192,10 +220,11 @@
   min-height: calc(var(--touch-min) + var(--s4));
 }
 .ui-field--amount .ui-field__input {
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
-  font-weight: var(--fw-display);
+  font-size: var(--fs-money);
+  line-height: var(--lh-money);
+  font-weight: var(--fw-money);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 .ui-field--amount .ui-field__prefix {
   font-size: var(--fs-title);
@@ -239,10 +268,11 @@
 /* ---------- Chip ---------- */
 .ui-chip {
   display: inline-flex;
+  position: relative;
   align-items: center;
   gap: var(--s1);
   min-height: var(--touch-min);
-  padding: 0 var(--s4);
+  padding: 0 var(--s4) 0 var(--s5);
   border: 1px solid var(--c-border-ui);
   border-radius: var(--r-full);
   background: var(--c-surface);
@@ -255,15 +285,23 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* Tanda centang diposisikan absolut di ruang kiri yang selalu disediakan
+   (padding-left lebih lebar), jadi menyalakan chip tidak mengubah lebarnya. */
+.ui-chip > span[aria-hidden='true'] {
+  position: absolute;
+  left: var(--s2);
+  pointer-events: none;
+}
 .ui-chip:active {
   background: var(--c-track);
 }
+/* Terpilih: border tetap 1px dan bobot font tetap, jadi tidak ada pergeseran
+   ukuran. Status dibedakan lewat background, warna teks, dan cincin inset. */
 .ui-chip[aria-pressed='true'] {
   border-color: var(--c-primary);
   box-shadow: inset 0 0 0 1px var(--c-primary);
   background: var(--c-primary-tint);
   color: var(--c-on-ptint);
-  font-weight: var(--fw-semibold);
 }
 
 /* ---------- Card ---------- */
@@ -406,6 +444,7 @@
   font-size: var(--fs-title);
   line-height: var(--lh-title);
   font-weight: var(--fw-title);
+  letter-spacing: -0.01em;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;

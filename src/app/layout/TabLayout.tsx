@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { BottomNav } from '../../shared/ui'
 import {
   ChartIcon,
@@ -22,13 +22,18 @@ const TAB_ITEMS = [
  */
 export function TabLayout() {
   useAndroidBack()
+  const { pathname } = useLocation()
 
   return (
     <div className="app-shell">
       <main className="app-shell__content">
-        <Suspense fallback={null}>
-          <Outlet />
-        </Suspense>
+        {/* key = pathname: animasi masuk diulang tiap pindah layar,
+            tanpa remount saat hanya query berubah. */}
+        <div className="app-route" key={pathname}>
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
       <BottomNav items={TAB_ITEMS} className="app-shell__nav" />
     </div>

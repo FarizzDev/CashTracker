@@ -43,6 +43,86 @@ body {
   --toast-offset: calc(var(--touch-min) + var(--s5));
 }
 
+/* ---------- Transisi antar layar ---------- */
+@keyframes app-route-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.app-route {
+  animation: app-route-in 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-route {
+    animation: none;
+  }
+}
+
+/* ---------- BottomNav: indikator tab aktif ---------- */
+.ui-bottomnav__item {
+  position: relative;
+}
+
+.ui-bottomnav__icon {
+  position: relative;
+  transition: transform 160ms ease;
+}
+
+.ui-bottomnav__item--active .ui-bottomnav__icon {
+  transform: translateY(-1px);
+}
+
+/* Pil di belakang ikon tab aktif; memudar masuk, tanpa menggeser layout. */
+.ui-bottomnav__icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--s12);
+  height: var(--s8);
+  border-radius: var(--r-full);
+  background: var(--c-primary-tint);
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.ui-bottomnav__icon svg {
+  position: relative;
+}
+
+.ui-bottomnav__item--active .ui-bottomnav__icon::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.ui-bottomnav__label {
+  transition: color 160ms ease;
+}
+
+/* Bobot tetap: penekanan tab aktif lewat text-stroke (tanpa reflow/geser). */
+.ui-bottomnav__item--active .ui-bottomnav__label {
+  font-weight: var(--fw-medium);
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-bottomnav__icon,
+  .ui-bottomnav__icon::before,
+  .ui-bottomnav__label {
+    transition: none;
+  }
+}
+
 /* ---------- Onboarding ---------- */
 .app-onboarding__body {
   display: flex;

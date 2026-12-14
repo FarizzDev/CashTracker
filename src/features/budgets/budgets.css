@@ -127,3 +127,107 @@
   padding: 0;
   list-style: none;
 }
+
+/* ---------- Form anggaran (sheet) ---------- */
+.bud-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.bud-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.bud-form__label {
+  font-weight: var(--fw-medium);
+}
+
+/* Chip target: jarak konsisten dan wrap rapi tanpa chip bertumpuk. */
+.bud-form__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0;
+}
+
+/* Lebar chip tetap saat dipilih: ruang centang selalu disediakan. */
+.bud-form__chips .ui-chip {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.bud-form__chips .ui-chip[aria-pressed]::before {
+  content: '✓';
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.bud-form__chips .ui-chip[aria-pressed='true']::before {
+  opacity: 1;
+}
+
+.bud-form__chips .ui-chip > span[aria-hidden='true'] {
+  display: none;
+}
+
+.bud-form__chips .ui-chip[aria-pressed='true'] {
+  font-weight: var(--fw-medium);
+}
+
+.bud-form__chips .ui-chip:active {
+  transform: scale(0.96);
+}
+
+/* Area info anggaran lama selalu punya tinggi, jadi sheet tidak melompat
+   saat target berpindah ke kategori yang sudah punya anggaran. */
+.bud-form__note-area {
+  min-height: var(--lh-body);
+}
+
+.bud-form__note {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+/* Area aksi bertinggi tetap: Simpan dan Hapus selalu dirender, jadi
+   kemunculan Hapus tidak mengubah tinggi sheet. */
+.bud-form__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  min-height: calc(var(--touch-min) * 3 + var(--s2) * 2);
+  align-content: start;
+}
+
+.bud-form__actions > * {
+  width: 100%;
+}
+
+.bud-form__actions > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+/* Tombol Hapus tanpa anggaran lama tetap memakan tempat, hanya diredupkan. */
+.bud-form__action--placeholder {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bud-form__chips .ui-chip {
+    transition: none;
+  }
+
+  .bud-form__chips .ui-chip:active {
+    transform: none;
+  }
+}

@@ -48,8 +48,10 @@ describe('theme.css vs Design System v1', () => {
     }
   })
 
-  it('memakai Roboto lalu system-ui', () => {
-    expect(themeLight.get('--font-sans')).toBe('roboto, system-ui, sans-serif')
+  it('memakai Plus Jakarta Sans Variable lalu system-ui', () => {
+    expect(themeLight.get('--font-sans')).toBe(
+      "'plus jakarta sans variable', system-ui, sans-serif",
+    )
   })
 
   it('skala tipografi sesuai DS bagian 3', () => {

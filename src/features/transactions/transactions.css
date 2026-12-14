@@ -157,6 +157,51 @@ button.tx-item:active {
   overflow-y: auto;
 }
 
+/* Chip kategori: pilihan berubah warna/halus, bukan ukuran atau posisi. */
+.tx-form__chips .ui-chip {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+/* Satu slot centang selalu ada (lewat ::before), di kedua state, agar lebar
+   chip tidak berubah saat dipilih. Centang asli dari Chip disembunyikan. */
+.tx-form__chips .ui-chip[aria-pressed]::before {
+  content: '✓';
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tx-form__chips .ui-chip[aria-pressed='true']::before {
+  opacity: 1;
+}
+
+.tx-form__chips .ui-chip > span[aria-hidden='true'] {
+  display: none;
+}
+
+/* Ketebalan huruf tetap supaya teks tidak melebar saat chip dipilih. */
+.tx-form__chips .ui-chip[aria-pressed='true'] {
+  font-weight: var(--fw-medium);
+}
+
+.tx-form__chips .ui-chip:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-form__chips .ui-chip {
+    transition: none;
+  }
+
+  .tx-form__chips .ui-chip:active {
+    transform: none;
+  }
+}
+
 .tx-form__error {
   display: flex;
   align-items: flex-start;

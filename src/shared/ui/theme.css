@@ -62,17 +62,23 @@
   --c-divider: var(--n-200);
   --c-border-ui: var(--n-500);
 
-  /* Tipografi (DS bagian 3): font sistem Android, offline */
-  --font-sans: Roboto, system-ui, sans-serif;
+  /* Tipografi (DS bagian 3): Plus Jakarta Sans Variable, system fallbacks */
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
+  --fw-extrabold: 800;
 
   --fs-display: 32px;
   --lh-display: 40px;
   --fw-display: var(--fw-bold);
+
+  /* Nominal uang: lebih besar dan tebal dari display biasa. */
+  --fs-money: 40px;
+  --lh-money: 48px;
+  --fw-money: var(--fw-extrabold);
 
   --fs-title-lg: 24px;
   --lh-title-lg: 32px;
@@ -145,4 +151,5 @@ body {
 /* Angka uang */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em; /* Tighter spacing keeps amounts aligned */
 }

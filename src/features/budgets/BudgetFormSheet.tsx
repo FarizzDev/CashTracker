@@ -168,11 +168,14 @@ export function BudgetFormSheet({
           }}
         />
 
-        {hasExisting && (
-          <p className="bud-form__note">
-            Anggaran target ini sudah ada: {formatRupiah(existingFor(target)!.amountIdr)}
-          </p>
-        )}
+        <div className="bud-form__note-area">
+          {hasExisting && (
+            <p className="bud-form__note">
+              Anggaran target ini sudah ada:{' '}
+              {formatRupiah(existingFor(target)!.amountIdr)}
+            </p>
+          )}
+        </div>
 
         {message && <Alert variant="info">{message}</Alert>}
         {error && <Alert variant="bad">{error}</Alert>}
@@ -181,15 +184,18 @@ export function BudgetFormSheet({
           <Button onClick={() => void handleSave()} disabled={busy}>
             Simpan
           </Button>
-          {hasExisting && (
-            <Button
-              variant="danger"
-              onClick={() => void handleDelete()}
-              disabled={busy}
-            >
-              Hapus
-            </Button>
-          )}
+          {/* Selalu dirender agar tinggi area aksi tidak berubah saat target
+              berganti; tanpa anggaran lama tombol hanya nonaktif. */}
+          <Button
+            variant="danger"
+            onClick={() => void handleDelete()}
+            disabled={busy || !hasExisting}
+            aria-hidden={hasExisting ? undefined : true}
+            tabIndex={hasExisting ? undefined : -1}
+            className={hasExisting ? undefined : 'bud-form__action--placeholder'}
+          >
+            Hapus
+          </Button>
           <Button
             variant="secondary"
             onClick={() => void handleCopy()}
