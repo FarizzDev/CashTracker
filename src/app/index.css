@@ -26,8 +26,12 @@ body {
   padding-top: env(safe-area-inset-top, 0px);
   background: var(--c-bg);
   color: var(--c-text);
-  /* FAB fixed naik di atas nav bawah (tinggi nav = --touch-min + safe-area). */
-  --fab-offset: calc(var(--touch-min) + var(--s5));
+  /* FAB fixed naik di atas nav bawah. Tinggi nav nyata = item 56px +
+     safe-area bawah, jadi safe-area ikut dihitung di sini; tanpa itu FAB
+     (bottom 80px tetap) ketutup nav di HP dengan gesture bar tebal. */
+  --fab-offset: calc(
+    var(--touch-min) + var(--s5) + env(safe-area-inset-bottom, 0px)
+  );
 }
 
 .app-shell__content {
