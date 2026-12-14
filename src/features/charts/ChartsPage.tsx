@@ -11,6 +11,7 @@ import {
   Card,
   EmptyState,
   MonthPicker,
+  Segmented,
 } from '../../shared/ui'
 import { NO_CATEGORY_PARAM } from '../transactions/listParams'
 import { BarChart, type BarChartItem } from './BarChart'
@@ -23,6 +24,8 @@ import {
   type ChartQueries,
   type TotalByType,
 } from './chartQueries'
+import { DonutChart, type DonutMode } from './DonutChart'
+import type { DonutSegmentInput } from './donutData'
 import './charts-page.css'
 
 export interface ChartsPageDeps {
@@ -39,15 +42,39 @@ async function defaultDeps(): Promise<ChartsPageDeps> {
   return { chartQueries: createChartQueries(db) }
 }
 
+interface ModeCategory {
+  /** Kunci stabil: id kategori, atau 'tanpa' untuk transaksi tanpa kategori. */
+  key: string
+  /** Nilai param ?category= saat drill-down. */
+  categoryId: string | null
+  name: string
+  icon: string | null
+  amountIdr: number
+}
+
 interface ChartsData {
   totals: TotalByType
   previousTotals: TotalByType
   byCategory: CategoryExpense[]
+  incomeByCategory: CategoryExpense[]
+  previousExpenseByCategory: CategoryExpense[]
+  previousIncomeByCategory: CategoryExpense[]
 }
 
-/** Label kategori yang sama dengan batang grafik (ikon ikut bila ada). */
-function categoryLabel(row: CategoryExpense): string {
-  return row.icon ? `${row.icon} ${row.categoryName}` : row.categoryName
+/** Kunci kategori yang sama dipakai segmen donat dan kartu kategori. */
+function categoryKey(categoryId: string | null): string {
+  return categoryId ?? NO_CATEGORY_PARAM
+}
+
+/** Baris kategori pengeluaran → bentuk seragam untuk donat. */
+function toModeCategory(row: CategoryExpense): ModeCategory {
+  return {
+    key: categoryKey(row.categoryId),
+    categoryId: row.categoryId,
+    name: row.categoryName,
+    icon: row.icon,
+    amountIdr: row.amountIdr,
+  }
 }
 
 /**
@@ -92,22 +119,42 @@ function ChartDataList({
 
 /**
  * Tab Grafik (FEAT-04.1): ringkasan bulan, per kategori, dan perbandingan
- * dengan bulan lalu. Batang kategori bisa diketuk untuk membuka daftar
- * transaksi terfilter (FEAT-04.2).
+ * dengan bulan lalu. Segmented control mengganti donat antara pengeluaran
+ * dan pemasukan; kartu kategori bisa diketuk untuk membuka daftar transaksi
+ * terfilter (FEAT-04.2).
  */
 export function ChartsPage({ deps }: ChartsPageProps) {
   const navigate = useNavigate()
   const [month, setMonth] = useState(() => monthKey(new Date()))
+  const [mode, setMode] = useState<DonutMode>('keluar')
   const [asList, setAsList] = useState(false)
 
   const load = useCallback(async (): Promise<ChartsData> => {
     const source = deps ?? (await defaultDeps())
-    const [totals, previousTotals, byCategory] = await Promise.all([
+    const previousMonth = previousMonthKey(month)
+    const [
+      totals,
+      previousTotals,
+      byCategory,
+      incomeByCategory,
+      previousExpenseByCategory,
+      previousIncomeByCategory,
+    ] = await Promise.all([
       source.chartQueries.totalsByType(month),
-      source.chartQueries.totalsByType(previousMonthKey(month)),
+      source.chartQueries.totalsByType(previousMonth),
       source.chartQueries.expenseByCategory(month),
+      source.chartQueries.incomeByCategory(month),
+      source.chartQueries.expenseByCategory(previousMonth),
+      source.chartQueries.incomeByCategory(previousMonth),
     ])
-    return { totals, previousTotals, byCategory }
+    return {
+      totals,
+      previousTotals,
+      byCategory,
+      incomeByCategory,
+      previousExpenseByCategory,
+      previousIncomeByCategory,
+    }
   }, [deps, month])
 
   const { data, error, loading, reload } = useAsyncData(load)
@@ -115,6 +162,9 @@ export function ChartsPage({ deps }: ChartsPageProps) {
   const totals = data?.totals ?? { income: 0, expense: 0 }
   const previousTotals = data?.previousTotals ?? { income: 0, expense: 0 }
   const byCategory = data?.byCategory ?? []
+  const incomeByCategory = data?.incomeByCategory ?? []
+  const previousExpenseByCategory = data?.previousExpenseByCategory ?? []
+  const previousIncomeByCategory = data?.previousIncomeByCategory ?? []
   const empty = data !== null && totals.income === 0 && totals.expense === 0
 
   // Kartu perbandingan hanya tampil bila bulan lalu punya data.
@@ -136,18 +186,32 @@ export function ChartsPage({ deps }: ChartsPageProps) {
     },
   ]
 
-  const categoryItems: BarChartItem[] = byCategory.map((row) => ({
-    label: categoryLabel(row),
+
+  // Data donat mengikuti mode aktif.
+  const modeCategories =
+    (mode === 'keluar' ? byCategory : incomeByCategory).map(toModeCategory)
+  const previousModeCategories =
+    (mode === 'keluar' ? previousExpenseByCategory : previousIncomeByCategory).map(toModeCategory)
+  const modeTotal = mode === 'keluar' ? totals.expense : totals.income
+  const previousModeTotal =
+    mode === 'keluar' ? previousTotals.expense : previousTotals.income
+
+  const donutItems: DonutSegmentInput[] = modeCategories.map((row) => ({
+    key: row.key,
+    label: row.name,
+    icon: row.icon,
     value: row.amountIdr,
-    color: 'rose',
   }))
+  const donutPreviousItems: DonutSegmentInput[] = previousModeCategories.map(
+    (row) => ({ key: row.key, label: row.name, icon: row.icon, value: row.amountIdr }),
+  )
 
   /**
-   * Ketuk batang kategori → Daftar Transaksi terfilter kategori dan bulan
+   * Ketuk kartu kategori → Daftar Transaksi terfilter kategori dan bulan
    * yang sedang dilihat. Transaksi tanpa kategori memakai param khusus.
    */
-  const openCategory = (index: number) => {
-    const row = byCategory[index]
+  const openCategory = (key: string) => {
+    const row = modeCategories.find((category) => category.key === key)
     if (!row) return
     const params = new URLSearchParams({ month })
     params.set('category', row.categoryId ?? NO_CATEGORY_PARAM)
@@ -178,6 +242,39 @@ export function ChartsPage({ deps }: ChartsPageProps) {
         ) : data ? (
           <>
             <Card as="section" className="charts-page__card">
+              <div className="charts-page__card-head">
+                <h2 className="charts-page__heading">
+                  {mode === 'keluar'
+                    ? 'Pengeluaran per kategori'
+                    : 'Pemasukan per kategori'}
+                </h2>
+                <Segmented
+                  label="Jenis data grafik"
+                  options={[
+                    { value: 'keluar', label: 'Pengeluaran' },
+                    { value: 'masuk', label: 'Pemasukan' },
+                  ]}
+                  value={mode}
+                  onChange={(value) => setMode(value as DonutMode)}
+                  className="charts-page__mode"
+                />
+              </div>
+              <DonutChart
+                items={donutItems}
+                total={modeTotal}
+                previousTotal={previousModeTotal}
+                previousItems={donutPreviousItems}
+                mode={mode}
+                label={
+                  mode === 'keluar'
+                    ? 'Pengeluaran per kategori'
+                    : 'Pemasukan per kategori'
+                }
+                onSelectCategory={openCategory}
+              />
+            </Card>
+
+            <Card as="section" className="charts-page__card">
               <h2 className="charts-page__heading">Masuk vs Keluar</h2>
               {asList ? (
                 <ChartDataList
@@ -190,26 +287,6 @@ export function ChartsPage({ deps }: ChartsPageProps) {
               <p className="charts-page__diff">
                 Selisih {formatRupiah(totals.income - totals.expense)}
               </p>
-            </Card>
-
-            <Card as="section" className="charts-page__card">
-              <h2 className="charts-page__heading">Pengeluaran per kategori</h2>
-              {categoryItems.length === 0 ? (
-                <p className="charts-page__empty">
-                  Belum ada pengeluaran bulan ini
-                </p>
-              ) : asList ? (
-                <ChartDataList
-                  label="Pengeluaran per kategori"
-                  items={categoryItems}
-                />
-              ) : (
-                <BarChart
-                  items={categoryItems}
-                  formatValue={formatRupiah}
-                  onSelect={(_item, index) => openCategory(index)}
-                />
-              )}
             </Card>
 
             {hasPrevious && (

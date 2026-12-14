@@ -9,8 +9,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // versionCode naik otomatis tiap run Actions (GITHUB_RUN_NUMBER),
         // supaya APK baru selalu bisa install timpa tanpa conflict versi.
-        versionCode 102
-        versionName "1.0.102"
+        versionCode 103
+        versionName "1.0.103"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

@@ -33,6 +33,19 @@
   font-weight: var(--fw-title);
 }
 
+/* Judul + segmented control dalam satu baris yang membungkus di layar sempit. */
+.charts-page__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s3);
+}
+
+.charts-page__mode {
+  min-width: 220px;
+}
+
 .charts-page__diff {
   margin: 0;
   color: var(--c-text-2);

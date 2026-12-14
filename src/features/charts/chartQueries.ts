@@ -53,6 +53,12 @@ export interface CategoryExpense {
   amountIdr: number
 }
 
+export interface ChartQueries {
+  totalsByType: (month: string) => Promise<TotalByType>
+  expenseByCategory: (month: string) => Promise<CategoryExpense[]>
+  incomeByCategory: (month: string) => Promise<CategoryExpense[]>
+}
+
 // ---------- Query builder ----------
 
 export function createChartQueries(db: DbAdapter) {
@@ -105,7 +111,37 @@ export function createChartQueries(db: DbAdapter) {
     }))
   }
 
-  return { totalsByType, expenseByCategory }
+  /**
+   * Pemasukan per kategori satu bulan, urut amountIdr desc.
+   * Sama seperti expenseByCategory tetapi untuk type 'masuk'.
+   */
+  async function incomeByCategory(month: string): Promise<CategoryExpense[]> {
+    const { start, end } = monthRange(month)
+    const rows = await db.query<{
+      category_id: string | null
+      name: string
+      icon: string | null
+      total: number
+    }>(
+      `SELECT t.category_id,
+              COALESCE(c.name, 'Tanpa kategori') AS name,
+              c.icon,
+              SUM(t.amount_idr) AS total
+       FROM transactions t
+       LEFT JOIN categories c ON t.category_id = c.id
+       WHERE t.type = 'masuk' AND t.date BETWEEN ? AND ?
+       GROUP BY t.category_id
+       ORDER BY total DESC, t.category_id`,
+      [start, end],
+    )
+    return rows.map((r) => ({
+      categoryId: r.category_id,
+      categoryName: r.name,
+      icon: r.icon,
+      amountIdr: Number(r.total),
+    }))
+  }
+
+  return { totalsByType, expenseByCategory, incomeByCategory }
 }
 
-export type ChartQueries = ReturnType<typeof createChartQueries>

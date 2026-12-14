@@ -1,0 +1,355 @@
+/* Donut chart (CMP-11). Hanya token semantik, tanpa warna mentah.
+ *
+ * Palet kategorikal diturunkan dari token tema: warna dasar bergantian
+ * teal/rose/abu lalu divariasikan lewat color-mix, jadi ikut mode gelap
+ * otomatis tanpa hex baru.
+ */
+
+.charts-donut {
+  --donut-size: 220px;
+  --donut-stroke: 16;
+  --donut-speed: 320ms;
+  --donut-gap: 0.008;
+
+  /* 8 warna kategorikal dari token (bukan hex). */
+  --chart-c0: var(--c-expense);
+  --chart-c1: var(--c-primary);
+  --chart-c2: var(--c-border-ui);
+  --chart-c3: color-mix(in srgb, var(--c-expense) 62%, var(--c-primary));
+  --chart-c4: color-mix(in srgb, var(--c-expense) 45%, var(--c-surface));
+  --chart-c5: color-mix(in srgb, var(--c-primary) 55%, var(--c-surface));
+  --chart-c6: color-mix(in srgb, var(--c-border-ui) 55%, var(--c-surface));
+  --chart-c7: color-mix(in srgb, var(--c-primary) 35%, var(--c-expense));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.charts-donut__figure {
+  position: relative;
+  align-self: center;
+  width: var(--donut-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+
+.charts-donut__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.charts-donut__track {
+  stroke: var(--c-track);
+}
+
+.charts-donut__segment {
+  /* Transisi panjang busur dan posisi saat data berubah. */
+  transition:
+    stroke-dasharray var(--donut-speed) ease,
+    stroke-dashoffset var(--donut-speed) ease,
+    stroke var(--donut-speed) ease;
+}
+
+/* Warna segmen berurutan dari palet kategorikal. */
+.charts-donut__segment--c0 {
+  stroke: var(--chart-c0);
+}
+.charts-donut__icon--c0 {
+  color: var(--chart-c0);
+}
+.charts-donut__progress-fill--c0 {
+  background: var(--chart-c0);
+}
+.charts-donut__segment--c1 {
+  stroke: var(--chart-c1);
+}
+.charts-donut__icon--c1 {
+  color: var(--chart-c1);
+}
+.charts-donut__progress-fill--c1 {
+  background: var(--chart-c1);
+}
+.charts-donut__segment--c2 {
+  stroke: var(--chart-c2);
+}
+.charts-donut__icon--c2 {
+  color: var(--chart-c2);
+}
+.charts-donut__progress-fill--c2 {
+  background: var(--chart-c2);
+}
+.charts-donut__segment--c3 {
+  stroke: var(--chart-c3);
+}
+.charts-donut__icon--c3 {
+  color: var(--chart-c3);
+}
+.charts-donut__progress-fill--c3 {
+  background: var(--chart-c3);
+}
+.charts-donut__segment--c4 {
+  stroke: var(--chart-c4);
+}
+.charts-donut__icon--c4 {
+  color: var(--chart-c4);
+}
+.charts-donut__progress-fill--c4 {
+  background: var(--chart-c4);
+}
+.charts-donut__segment--c5 {
+  stroke: var(--chart-c5);
+}
+.charts-donut__icon--c5 {
+  color: var(--chart-c5);
+}
+.charts-donut__progress-fill--c5 {
+  background: var(--chart-c5);
+}
+.charts-donut__segment--c6 {
+  stroke: var(--chart-c6);
+}
+.charts-donut__icon--c6 {
+  color: var(--chart-c6);
+}
+.charts-donut__progress-fill--c6 {
+  background: var(--chart-c6);
+}
+.charts-donut__segment--c7 {
+  stroke: var(--chart-c7);
+}
+.charts-donut__icon--c7 {
+  color: var(--chart-c7);
+}
+.charts-donut__progress-fill--c7 {
+  background: var(--chart-c7);
+}
+
+/* Ikon kecil di dalam segmen besar (teks SVG di atas busur). */
+.charts-donut__icon-text {
+  font-size: 9px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.charts-donut__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  padding: 0 22%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.charts-donut__total {
+  margin: 0;
+  color: var(--c-text);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Versi kompak untuk nominal panjang agar muat di tengah donat. */
+.charts-donut__total--compact {
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+}
+
+.charts-donut__delta {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
+  /* Animasi masuk halus saat bulan/mode berubah. */
+  animation: charts-donut-fade var(--donut-speed) ease;
+}
+
+.charts-donut__delta--up {
+  color: var(--c-expense);
+}
+.charts-donut__delta--down {
+  color: var(--c-income);
+}
+.charts-donut__delta--same {
+  color: var(--c-text-2);
+}
+
+/* Warna delta pusat mengutamakan makna (baik/buruk) di atas arah nominal. */
+.charts-donut__delta--good {
+  color: var(--c-income);
+}
+.charts-donut__delta--bad {
+  color: var(--c-expense);
+}
+.charts-donut__delta--neutral {
+  color: var(--c-text-2);
+}
+
+@keyframes charts-donut-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.charts-donut__empty {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-align: center;
+}
+
+/* Kartu kategori di bawah donat. */
+.charts-donut__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.charts-donut__card {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s2);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--donut-speed) ease;
+}
+
+.charts-donut__card:active {
+  background: var(--c-bg);
+}
+
+.charts-donut__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--s8);
+  height: var(--s8);
+  border-radius: var(--r-full);
+  font-size: var(--fs-body-lg);
+  line-height: 1;
+  /* Warna ikon dari palet; latar ditint tipis 18%. */
+  background: color-mix(in srgb, currentColor 18%, var(--c-surface));
+}
+
+.charts-donut__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.charts-donut__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.charts-donut__name {
+  min-width: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+.charts-donut__amount {
+  flex: none;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.charts-donut__progress {
+  height: var(--s1);
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--c-track);
+}
+
+.charts-donut__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-full);
+  transition: width var(--donut-speed) ease;
+}
+
+.charts-donut__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.charts-donut__share {
+  color: var(--c-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.charts-donut__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--s1);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  animation: charts-donut-fade var(--donut-speed) ease;
+}
+
+.charts-donut__badge--good {
+  color: var(--c-income);
+  background: var(--c-primary-tint);
+}
+
+.charts-donut__badge--bad {
+  color: var(--c-expense);
+  background: var(--c-expense-tint);
+}
+
+.charts-donut__badge--neutral {
+  color: var(--c-text-2);
+  background: var(--c-bg);
+}
+
+/* Kurangi gerak bila pengguna memintanya. */
+@media (prefers-reduced-motion: reduce) {
+  .charts-donut {
+    --donut-speed: 0ms;
+  }
+  .charts-donut__svg,
+  .charts-donut__segment,
+  .charts-donut__progress-fill,
+  .charts-donut__delta,
+  .charts-donut__badge {
+    animation: none;
+    transition: none;
+  }
+}

@@ -17,6 +17,7 @@ const LAST_MONTH = (() => {
 function makeDeps(options?: {
   totals?: Record<string, { income: number; expense: number }>
   byCategory?: Record<string, CategoryExpense[]>
+  incomeByCategory?: Record<string, CategoryExpense[]>
 }): ChartsPageDeps {
   return {
     chartQueries: {
@@ -25,6 +26,9 @@ function makeDeps(options?: {
       ),
       expenseByCategory: vi.fn((month: string) =>
         Promise.resolve(options?.byCategory?.[month] ?? []),
+      ),
+      incomeByCategory: vi.fn((month: string) =>
+        Promise.resolve(options?.incomeByCategory?.[month] ?? []),
       ),
     } as unknown as ChartQueries,
   }
@@ -92,8 +96,8 @@ describe('ChartsPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Pengeluaran per kategori' }),
     ).toBeInTheDocument()
-    // Ikon ikut di label kategori.
-    expect(screen.getByText('🍚 Makan')).toBeInTheDocument()
+    // Kartu kategori donat: nama kategori (ikon terpisah di lingkaran).
+    expect(screen.getByText('Makan')).toBeInTheDocument()
     expect(screen.getByText('Tanpa kategori')).toBeInTheDocument()
   })
 
@@ -229,12 +233,10 @@ describe('ChartsPage', () => {
     const rows = Array.from(
       container.querySelectorAll('.charts-page__list-row'),
     ).map((row) => row.textContent)
-    // Semua angka grafik tertulis lengkap: nilai, persen, dan pembanding.
+    // Semua angka grafik batang tertulis lengkap: nilai, persen, pembanding.
     expect(rows).toEqual([
       'MasukRp 500.000 (81%)',
       'KeluarRp 120.000 (19%)',
-      '🍚 MakanRp 100.000 (83%)',
-      '🚌 TransportRp 20.000 (17%)',
       'KeluarBulan ini: Rp 120.000 (55%) · Bulan lalu: Rp 100.000 (45%)',
     ])
     // Tombol kembali ke grafik.
@@ -265,7 +267,7 @@ describe('ChartsPage', () => {
     renderPage(deps)
     await screen.findByRole('heading', { name: 'Pengeluaran per kategori' })
 
-    await user.click(screen.getByRole('button', { name: /🍚 Makan/ }))
+    await user.click(screen.getByRole('button', { name: /Makan/ }))
 
     expect(await screen.findByTestId('location')).toHaveTextContent(
       `/transaksi?month=${THIS_MONTH}&category=c1`,
