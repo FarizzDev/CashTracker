@@ -15,7 +15,11 @@ export async function openCapacitorConnection(
   database: string,
 ): Promise<SQLiteDBConnection> {
   const sqlite = await loadSqliteConnection()
-  const conn = await sqlite.createConnection(database, false, 'no-encryption', 1, false)
+  await sqlite.checkConnectionsConsistency()
+  const existing = await sqlite.isConnection(database, false)
+  const conn = existing.result
+    ? await sqlite.retrieveConnection(database, false)
+    : await sqlite.createConnection(database, false, 'no-encryption', 1, false)
   await conn.open()
   await conn.execute('PRAGMA foreign_keys = ON')
   return conn
@@ -33,10 +37,13 @@ function toValues(params?: DbParams): DbValue[] {
 export function createCapacitorAdapter(conn: SQLiteDBConnection): DbAdapter {
   const adapter: DbAdapter = {
     async execute(sql) {
-      await conn.execute(sql)
+      // transaction=false: plugin default membungkus tiap statement dalam
+      // transaksinya sendiri, yang bentrok dengan beginTransaction manual
+      // di transaction() (migrasi) -> error di perangkat.
+      await conn.execute(sql, false)
     },
     async run(sql, params) {
-      const res = await conn.run(sql, toValues(params))
+      const res = await conn.run(sql, toValues(params), false)
       return res.changes?.changes ?? 0
     },
     async query<T = Record<string, DbValue>>(sql, params) {

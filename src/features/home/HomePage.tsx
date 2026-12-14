@@ -97,7 +97,7 @@ export function HomePage({ deps }: HomePageProps) {
       <div className="home">
         {error ? (
           <div className="home__error">
-            <Alert variant="bad">Gagal memuat data.</Alert>
+            <Alert variant="bad">Gagal memuat data. {error instanceof Error ? error.message : String(error)}</Alert>
             <Button variant="secondary" onClick={reload}>
               Coba lagi
             </Button>
