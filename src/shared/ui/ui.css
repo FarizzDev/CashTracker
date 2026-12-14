@@ -122,7 +122,7 @@
   right: var(--s4);
   /* --fab-offset: tinggi nav bawah, diatur layout agar FAB tidak menimpa tab. */
   bottom: calc(var(--s3) + var(--fab-offset, 0px));
-  z-index: 10;
+  z-index: 25;
 }
 .ui-fab svg {
   width: var(--s6);
